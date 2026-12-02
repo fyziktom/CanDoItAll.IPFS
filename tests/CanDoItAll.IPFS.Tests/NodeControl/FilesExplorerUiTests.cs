@@ -38,7 +38,7 @@ public sealed class FilesExplorerUiTests
             await nodeOperatorService.UploadLocalFileAsync(seedPath, pin: true, wrap: false, default).ConfigureAwait(false);
             await nodeOperatorService.UploadTextAsync("wrapped.txt", "wrapped folder seed", pin: true, wrap: true, default).ConfigureAwait(false);
 
-            var cut = context.RenderComponent<Files>();
+            var cut = context.Render<Files>();
             var currentUtc = DateTimeOffset.UtcNow;
             var currentYear = currentUtc.Year.ToString(CultureInfo.InvariantCulture);
             var currentMonth = CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(currentUtc.Month);
@@ -152,7 +152,7 @@ public sealed class FilesExplorerUiTests
             await using var freshHost = await TestIpfsHttpHost.StartAsync().ConfigureAwait(false);
             using var freshContext = CreateContext(freshHost.BaseAddress, tempRoot);
 
-            var cut = freshContext.RenderComponent<Files>();
+            var cut = freshContext.Render<Files>();
 
             cut.WaitForAssertion(() =>
             {
@@ -166,9 +166,9 @@ public sealed class FilesExplorerUiTests
         }
     }
 
-    private static Bunit.TestContext CreateContext(Uri baseAddress, string tempRoot)
+    private static BunitContext CreateContext(Uri baseAddress, string tempRoot)
     {
-        var context = new Bunit.TestContext();
+        var context = new BunitContext();
         context.JSInterop.Mode = JSRuntimeMode.Loose;
         context.Services.AddLogging(builder => builder.SetMinimumLevel(LogLevel.Debug));
         context.Services.AddCanDoItAllBaseLib();

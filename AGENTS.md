@@ -16,7 +16,7 @@ SharedInfo is a child of this repository or that every machine uses the same roo
 - Public reusable packages are `CanDoItAll.IPFS.Client`, `CanDoItAll.IPFS.Core`, and
   `CanDoItAll.IPFS.Engine`; keep consumer-facing contracts isolated from host and UI
   concerns.
-- UI projects consume published `CanDoItAll.Components.*` packages from NuGet.org.
+- NodeControl builds against the Components revision pinned by the main application. Initialize the `vendor/CanDoItAll.Components` submodule before building.
   Prefer BaseLib components and tokens over repository-specific styling.
 - The existing file browser is intentionally repository-local until its planned
   replacement; do not refactor or restyle it as part of unrelated UI work.

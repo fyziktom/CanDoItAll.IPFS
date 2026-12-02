@@ -99,7 +99,7 @@
                     <Row Gap="1rem" class="rps-add-grid">
                         <Column Size="12" SizeXL="6">
                             <FormField Text="Receiver label">
-                                <TextBox Value="@newTargetLabel"
+                                <TextInput Value="@newTargetLabel"
                                          ValueChanged="HandleNewTargetLabelChanged"
                                          Placeholder="Backup node"
                                          Immediate="true"
@@ -108,7 +108,7 @@
                         </Column>
                         <Column Size="12" SizeXL="6">
                             <FormField Text="Control-app URL">
-                                <TextBox Value="@newTargetUrl"
+                                <TextInput Value="@newTargetUrl"
                                          ValueChanged="HandleNewTargetUrlChanged"
                                          Placeholder="http://192.168.1.55:5092/"
                                          Immediate="true"
@@ -122,7 +122,7 @@
                            Gap="0.75rem"
                            class="rps-actions">
                         <Button Text="Add receiver"
-                                ButtonStyle="@(ButtonStyle.Light)"
+                                Tone="ButtonTone.Default"
                                 Variant="@(Variant.Outlined)"
                                 Click="AddKnownTargetAsync"
                                 Disabled="@isBusy" />
@@ -172,7 +172,7 @@
                                Gap="0.75rem"
                                class="rps-actions">
                             <Button Text="Back"
-                                    ButtonStyle="@(ButtonStyle.Light)"
+                                    Tone="ButtonTone.Default"
                                     Variant="@(Variant.Outlined)"
                                     Click="BackToSelection" />
                             <Button Text="Continue" Click="ContinueToCompose" />
@@ -190,7 +190,7 @@
                                Gap="0.75rem"
                                class="rps-actions">
                             <Button Text="Back"
-                                    ButtonStyle="@(ButtonStyle.Light)"
+                                    Tone="ButtonTone.Default"
                                     Variant="@(Variant.Outlined)"
                                     Click="BackToSelection" />
                         </Stack>
@@ -225,7 +225,7 @@
                     </Alert>
 
                     <FormField Text="Note for the receiver">
-                        <TextArea Value="@noteText"
+                        <TextAreaInput Value="@noteText"
                                   ValueChanged="HandleNoteTextChanged"
                                   Rows="5"
                                   Placeholder="Explain why this node should pin the file or folder."
@@ -238,7 +238,7 @@
                            Gap="0.75rem"
                            class="rps-actions">
                         <Button Text="Back"
-                                ButtonStyle="@(ButtonStyle.Light)"
+                                Tone="ButtonTone.Default"
                                 Variant="@(Variant.Outlined)"
                                 Click="BackToProbe"
                                 Disabled="@isBusy" />
@@ -246,7 +246,7 @@
                                 Click="SendLiveRequestAsync"
                                 Disabled="@(isBusy || SelectedTarget is null || !outgoingSecurity.CanCreateRequests)" />
                         <Button Text="Export request"
-                                ButtonStyle="@(ButtonStyle.Light)"
+                                Tone="ButtonTone.Default"
                                 Variant="@(Variant.Outlined)"
                                 Click="ExportOfflineAsync"
                                 Disabled="@(isBusy || !outgoingSecurity.CanCreateRequests)" />

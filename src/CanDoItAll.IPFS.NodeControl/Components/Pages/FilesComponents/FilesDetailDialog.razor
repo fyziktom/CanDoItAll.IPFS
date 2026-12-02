@@ -35,12 +35,12 @@
                         <Button Text="Copy"
                                 Size="@(ButtonSize.Small)"
                                 Variant="@(Variant.Text)"
-                                ButtonStyle="@(ButtonStyle.Light)"
+                                Tone="ButtonTone.Default"
                                 Click="HandleCopyAsync" />
                     </End>
 
                     <ChildContent>
-                        <TextBox Value="@Snapshot.Target"
+                        <TextInput Value="@Snapshot.Target"
                                  ReadOnly="true" />
                     </ChildContent>
                 </FormField>
@@ -49,7 +49,7 @@
                     @if (!string.IsNullOrWhiteSpace(OpenUrl))
                     {
                         <Button Text="Open in tab"
-                                ButtonStyle="@(ButtonStyle.Light)"
+                                Tone="ButtonTone.Default"
                                 Href="@OpenUrl"
                                 Target="_blank"
                                 Rel="noopener noreferrer" />
@@ -58,7 +58,7 @@
                     @if (!string.IsNullOrWhiteSpace(DownloadUrl))
                     {
                         <Button Text="Download"
-                                ButtonStyle="@(ButtonStyle.Success)"
+                                Tone="ButtonTone.Success"
                                 Href="@DownloadUrl" />
                     }
                 </InlineActions>

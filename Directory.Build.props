@@ -5,7 +5,7 @@
     <Deterministic>true</Deterministic>
     <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
-    <CanDoItAllComponentsPackageVersion>0.1.17</CanDoItAllComponentsPackageVersion>
+    <CanDoItAllComponentsRepositoryRoot Condition="'$(CanDoItAllComponentsRepositoryRoot)' == ''">$(MSBuildThisFileDirectory)vendor/CanDoItAll.Components</CanDoItAllComponentsRepositoryRoot>
     <PackageProjectUrl Condition="'$(PackageProjectUrl)' == ''">https://aicandoitall.com</PackageProjectUrl>
     <DefaultItemExcludes>
       $(DefaultItemExcludes);

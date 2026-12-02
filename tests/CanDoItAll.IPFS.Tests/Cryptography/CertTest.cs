@@ -60,7 +60,7 @@ namespace Ipfs.Engine.Cryptography
             try
             {
                 var cert = await keychain.CreateBCCertificateAsync("alice");
-                Assert.AreEqual($"CN={key.Id},OU=keystore,O=ipfs", cert.SubjectDN.ToString());
+                Assert.AreEqual(key.Id.ToBase58(), cert.SubjectDN.GetValueList(Org.BouncyCastle.Asn1.X509.X509Name.UID).Single());
                 var ski = new SubjectKeyIdentifierStructure(cert.GetExtensionValue(X509Extensions.SubjectKeyIdentifier));
                 Assert.AreEqual(key.Id.ToBase58(), ski.GetKeyIdentifier().ToBase58());
             }

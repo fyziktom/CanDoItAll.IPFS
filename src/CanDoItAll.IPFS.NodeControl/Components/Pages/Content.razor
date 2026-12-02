@@ -60,7 +60,6 @@
 
         <Tabs SelectedIndex="@contentTabIndex"
               SelectedIndexChanged="HandleContentTabChanged"
-              Variant="@(TabsVariant.WorkspacePrimary)"
               BorderMode="@(TabsBorderMode.Soft)"
               Tone="@(TabsTone.Warning)"
               OverflowMode="@(TabsOverflowMode.Scroll)"
@@ -74,7 +73,7 @@
             <SectionCard Title="Block store" Description="Write UTF-8 text as a raw block, inspect a block by CID, or remove it.">
                 <FormStack>
                     <FormField Text="Block text">
-                        <TextArea Value="@blockText"
+                        <TextAreaInput Value="@blockText"
                                   ValueChanged="HandleBlockTextChanged"
                                   Rows="6"
                                   Placeholder="Write text to persist as a raw block."
@@ -83,7 +82,7 @@
 
                     <FormRow Split="true">
                         <FormField Text="Inspect CID">
-                            <TextBox Value="@blockCid"
+                            <TextInput Value="@blockCid"
                                      ValueChanged="HandleBlockCidChanged"
                                      Placeholder="bafy..."
                                      Disabled="@isBusy" />
@@ -100,12 +99,12 @@
                     <InlineActions>
                         <Button Text="Put block" Click="PutBlockAsync" Disabled="@isBusy" />
                         <Button Text="Get block"
-                                ButtonStyle="@(ButtonStyle.Light)"
+                                Tone="ButtonTone.Default"
                                 Variant="@(Variant.Outlined)"
                                 Click="LoadBlockAsync"
                                 Disabled="@isBusy" />
                         <Button Text="Remove block"
-                                ButtonStyle="@(ButtonStyle.Warning)"
+                                Tone="ButtonTone.Warning"
                                 Variant="@(Variant.Text)"
                                 Click="RemoveBlockAsync"
                                 Disabled="@isBusy" />
@@ -126,14 +125,14 @@
                 <FormStack>
                     <FormRow Split="true">
                         <FormField Text="Object CID">
-                            <TextBox Value="@objectCid"
+                            <TextInput Value="@objectCid"
                                      ValueChanged="HandleObjectCidChanged"
                                      Placeholder="bafy..."
                                      Disabled="@isBusy" />
                         </FormField>
 
                         <FormField Text="Empty directory CID">
-                            <TextBox Value="@emptyDirectoryCid"
+                            <TextInput Value="@emptyDirectoryCid"
                                      ValueChanged="HandleEmptyDirectoryCidChanged"
                                      Placeholder="Created CID appears here"
                                      Disabled="true" />
@@ -143,7 +142,7 @@
                     <InlineActions>
                         <Button Text="Inspect object" Click="LoadObjectAsync" Disabled="@isBusy" />
                         <Button Text="Create empty directory"
-                                ButtonStyle="@(ButtonStyle.Light)"
+                                Tone="ButtonTone.Default"
                                 Variant="@(Variant.Outlined)"
                                 Click="CreateEmptyDirectoryAsync"
                                 Disabled="@isBusy" />
@@ -226,7 +225,7 @@
             <FormStack>
                 <FormRow Split="true">
                     <FormField Text="DAG request">
-                        <TextBox Value="@dagRequest"
+                        <TextInput Value="@dagRequest"
                                  ValueChanged="HandleDagRequestChanged"
                                  Placeholder="bafy... or /ipfs/.../path"
                                  Disabled="@isBusy" />
@@ -243,14 +242,14 @@
                 <InlineActions>
                     <Button Text="Load DAG" Click="LoadDagAsync" Disabled="@isBusy" />
                     <Button Text="Put DAG JSON"
-                            ButtonStyle="@(ButtonStyle.Light)"
+                            Tone="ButtonTone.Default"
                             Variant="@(Variant.Outlined)"
                             Click="PutDagAsync"
                             Disabled="@isBusy" />
                 </InlineActions>
 
                 <FormField Text="DAG JSON input">
-                    <TextArea Value="@dagInputJson"
+                    <TextAreaInput Value="@dagInputJson"
                               ValueChanged="HandleDagInputJsonChanged"
                               Rows="10"
                               Placeholder="{ &quot;name&quot;: &quot;example&quot; }"
@@ -298,14 +297,14 @@
                 <FormStack>
                     <FormRow Split="true">
                         <FormField Text="Resolve name">
-                            <TextBox Value="@resolveName"
+                            <TextInput Value="@resolveName"
                                      ValueChanged="HandleResolveNameChanged"
                                      Placeholder="/ipns/k51... or peer id"
                                      Disabled="@isBusy" />
                         </FormField>
 
                         <FormField Text="Publish path">
-                            <TextBox Value="@publishPath"
+                            <TextInput Value="@publishPath"
                                      ValueChanged="HandlePublishPathChanged"
                                      Placeholder="/ipfs/bafy..."
                                      Disabled="@isBusy" />
@@ -314,14 +313,14 @@
 
                     <FormRow Split="true">
                         <FormField Text="Publish key">
-                            <TextBox Value="@publishKey"
+                            <TextInput Value="@publishKey"
                                      ValueChanged="HandlePublishKeyChanged"
                                      Placeholder="self"
                                      Disabled="@isBusy" />
                         </FormField>
 
                         <FormField Text="Lifetime (hours)">
-                            <Numeric TValue="int"
+                            <NumberInput TValue="int"
                                      Value="@publishLifetimeHours"
                                      ValueChanged="HandlePublishLifetimeChanged"
                                      Min="1"
@@ -334,7 +333,7 @@
                     <InlineActions>
                         <Button Text="Resolve name" Click="ResolveNameAsync" Disabled="@isBusy" />
                         <Button Text="Publish name"
-                                ButtonStyle="@(ButtonStyle.Light)"
+                                Tone="ButtonTone.Default"
                                 Variant="@(Variant.Outlined)"
                                 Click="PublishNameAsync"
                                 Disabled="@isBusy" />
@@ -366,25 +365,22 @@
                     <Grid Gap="LayoutGap.Medium"
                           ColumnTemplate="repeat(auto-fit,minmax(min(100%,14rem),1fr))">
                         <FormField Text="New key name">
-                            <TextBox Value="@newKeyName"
+                            <TextInput Value="@newKeyName"
                                      ValueChanged="HandleNewKeyNameChanged"
                                      Placeholder="operator-key"
                                      Disabled="@isBusy" />
                         </FormField>
 
                         <FormField Text="Key type">
-                            <DropDown TValue="string"
-                                      Data="@keyTypeOptions"
-                                      TextProperty="@nameof(SelectOption.Text)"
-                                      ValueProperty="@nameof(SelectOption.Value)"
-                                      Value="@newKeyType"
-                                      ValueChanged="HandleNewKeyTypeChanged"
-                                      Placeholder="Key type"
-                                      Disabled="@isBusy" />
+                            <SelectInput TValue="string" Value="@newKeyType" ValueChanged="HandleNewKeyTypeChanged" disabled="@isBusy">
+                                @foreach (var option in keyTypeOptions) {
+                                    <option value="@option.Value">@option.Text</option>
+                                }
+                            </SelectInput>
                         </FormField>
 
                         <FormField Text="Key size">
-                            <Numeric TValue="int"
+                            <NumberInput TValue="int"
                                      Value="@newKeySize"
                                      ValueChanged="HandleNewKeySizeChanged"
                                      Min="1024"
@@ -397,21 +393,21 @@
                     <Grid Gap="LayoutGap.Medium"
                           ColumnTemplate="repeat(auto-fit,minmax(min(100%,14rem),1fr))">
                         <FormField Text="Rename from">
-                            <TextBox Value="@renameKeyFrom"
+                            <TextInput Value="@renameKeyFrom"
                                      ValueChanged="HandleRenameKeyFromChanged"
                                      Placeholder="old-name"
                                      Disabled="@isBusy" />
                         </FormField>
 
                         <FormField Text="Rename to">
-                            <TextBox Value="@renameKeyTo"
+                            <TextInput Value="@renameKeyTo"
                                      ValueChanged="HandleRenameKeyToChanged"
                                      Placeholder="new-name"
                                      Disabled="@isBusy" />
                         </FormField>
 
                         <FormField Text="Remove key">
-                            <TextBox Value="@removeKeyName"
+                            <TextInput Value="@removeKeyName"
                                      ValueChanged="HandleRemoveKeyNameChanged"
                                      Placeholder="key-name"
                                      Disabled="@isBusy" />
@@ -421,12 +417,12 @@
                     <InlineActions>
                         <Button Text="Create key" Click="CreateKeyAsync" Disabled="@isBusy" />
                         <Button Text="Rename key"
-                                ButtonStyle="@(ButtonStyle.Light)"
+                                Tone="ButtonTone.Default"
                                 Variant="@(Variant.Outlined)"
                                 Click="RenameKeyAsync"
                                 Disabled="@isBusy" />
                         <Button Text="Remove key"
-                                ButtonStyle="@(ButtonStyle.Warning)"
+                                Tone="ButtonTone.Warning"
                                 Variant="@(Variant.Text)"
                                 Click="RemoveKeyAsync"
                                 Disabled="@isBusy" />

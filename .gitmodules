@@ -1,0 +1,3 @@
+[submodule "vendor/CanDoItAll.Components"]
+	path = vendor/CanDoItAll.Components
+	url = https://github.com/fyziktom/CanDoItAll.Components.git

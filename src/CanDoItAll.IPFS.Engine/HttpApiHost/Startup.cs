@@ -21,6 +21,7 @@ namespace Ipfs.Server
 
         public void ConfigureServices(IServiceCollection services)
         {
+            ManagedInstanceLifetime.Register(services);
             services.AddIpfsHttpApiHost(
                 Configuration,
                 _ => Program.IpfsEngine ?? throw new InvalidOperationException("The IPFS engine must be initialized before the HTTP host starts."));

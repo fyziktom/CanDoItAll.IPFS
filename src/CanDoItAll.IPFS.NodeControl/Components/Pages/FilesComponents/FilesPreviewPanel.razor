@@ -4,7 +4,7 @@
              Description="Single-click loads details here. Double-click opens folders or the file-details dialog.">
     <HeaderActions>
         <Button Text="Hide"
-                ButtonStyle="@(ButtonStyle.Light)"
+                Tone="ButtonTone.Default"
                 Variant="@(Variant.Text)"
                 Click="OnCollapse" />
     </HeaderActions>
@@ -76,7 +76,7 @@
                 {
                     <FormField Text="Branch">
                         <ChildContent>
-                            <TextBox Value="@PreviewSnapshot.DisplayName"
+                            <TextInput Value="@PreviewSnapshot.DisplayName"
                                      ReadOnly="true" />
                         </ChildContent>
                     </FormField>
@@ -88,13 +88,13 @@
                             <Button Text="Copy"
                                     Size="@(ButtonSize.Small)"
                                     Variant="@(Variant.Text)"
-                                    ButtonStyle="@(ButtonStyle.Light)"
+                                    Tone="ButtonTone.Default"
                                     Click="HandleCopyAsync"
                                     Disabled="@IsBusy" />
                         </End>
 
                         <ChildContent>
-                            <TextBox Value="@PreviewSnapshot.Target"
+                            <TextInput Value="@PreviewSnapshot.Target"
                                      ReadOnly="true" />
                         </ChildContent>
                     </FormField>
@@ -108,21 +108,21 @@
                     @if (PreviewSnapshot.IsDirectory)
                     {
                         <Button Text="Open folder"
-                                ButtonStyle="@(ButtonStyle.Light)"
+                                Tone="ButtonTone.Default"
                                 Click="OnOpenFolder"
                                 Disabled="@(IsBusy || !CanOpenFolder)" />
                     }
                     else
                     {
                         <Button Text="Details"
-                                ButtonStyle="@(ButtonStyle.Light)"
+                                Tone="ButtonTone.Default"
                                 Click="OnOpenDetails"
                                 Disabled="@IsBusy" />
 
                         @if (!string.IsNullOrWhiteSpace(OpenUrl))
                         {
                             <Button Text="Open"
-                                    ButtonStyle="@(ButtonStyle.Light)"
+                                    Tone="ButtonTone.Default"
                                     Href="@OpenUrl"
                                     Target="_blank"
                                     Rel="noopener noreferrer" />
@@ -131,19 +131,19 @@
                         @if (!string.IsNullOrWhiteSpace(DownloadUrl))
                         {
                             <Button Text="Download"
-                                    ButtonStyle="@(ButtonStyle.Success)"
+                                    Tone="ButtonTone.Success"
                                     Href="@DownloadUrl" />
                         }
                     }
 
                     <Button Text="@(IsPreviewPinned ? "Unpin" : "Pin")"
-                            ButtonStyle="@(ButtonStyle.Warning)"
+                            Tone="ButtonTone.Warning"
                             Variant="@(Variant.Text)"
                             Click="OnTogglePin"
                             Disabled="@(IsBusy || IsVirtualPreview)" />
 
                     <Button Text="Topology"
-                            ButtonStyle="@(ButtonStyle.Light)"
+                            Tone="ButtonTone.Default"
                             Click="OnOpenTopology"
                             Disabled="@(IsBusy || IsVirtualPreview)" />
                 </InlineActions>
@@ -179,13 +179,13 @@
                 <FormField Text="Browse CID or path">
                     <End>
                         <Button Text="Browse"
-                                ButtonStyle="@(ButtonStyle.Light)"
+                                Tone="ButtonTone.Default"
                                 Click="OnInspect"
                                 Disabled="@(IsBusy || string.IsNullOrWhiteSpace(InspectPath))" />
                     </End>
 
                     <ChildContent>
-                        <TextBox Value="@InspectPath"
+                        <TextInput Value="@InspectPath"
                                  ValueChanged="InspectPathChanged"
                                  Immediate="true"
                                  Placeholder="/ipfs/... or raw CID"

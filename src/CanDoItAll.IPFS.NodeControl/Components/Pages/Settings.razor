@@ -33,7 +33,7 @@
             <Actions>
                 <Button Text="Save settings" Click="SaveSettingsAsync" />
                 <Button Text="Test connection"
-                        ButtonStyle="@(ButtonStyle.Light)"
+                        Tone="ButtonTone.Default"
                         Variant="@(Variant.Outlined)"
                         Click="TestConnectionAsync" />
                 <HelpPopover AriaLabel="Show settings help"
@@ -72,7 +72,6 @@
 
         <Tabs SelectedIndex="@settingsTabIndex"
               SelectedIndexChanged="HandleSettingsTabChanged"
-              Variant="@(TabsVariant.WorkspacePrimary)"
               BorderMode="@(TabsBorderMode.Soft)"
               Tone="@(TabsTone.Secondary)"
               OverflowMode="@(TabsOverflowMode.Scroll)"
@@ -87,28 +86,28 @@
                                 <Grid Gap="LayoutGap.Medium"
                                       ColumnTemplate="repeat(auto-fit,minmax(min(100%,18rem),1fr))">
                                     <FormField Text="Label">
-                                        <TextBox Value="@editModel.Label"
+                                        <TextInput Value="@editModel.Label"
                                                  ValueChanged="HandleLabelChanged"
                                                  Placeholder="Local IPFS node"
                                                  Disabled="@isBusy" />
                                     </FormField>
 
                                     <FormField Text="Base URL">
-                                        <TextBox Value="@editModel.BaseUrl"
+                                        <TextInput Value="@editModel.BaseUrl"
                                                  ValueChanged="HandleBaseUrlChanged"
                                                  Placeholder="http://127.0.0.1:5001/"
                                                  Disabled="@isBusy" />
                                     </FormField>
 
                                     <FormField Text="API path">
-                                        <TextBox Value="@editModel.ApiPath"
+                                        <TextInput Value="@editModel.ApiPath"
                                                  ValueChanged="HandleApiPathChanged"
                                                  Placeholder="api/v0"
                                                  Disabled="@isBusy" />
                                     </FormField>
 
                                     <FormField Text="Timeout (seconds)">
-                                        <Numeric TValue="int"
+                                        <NumberInput TValue="int"
                                                  Value="@editModel.TimeoutSeconds"
                                                  ValueChanged="HandleTimeoutChanged"
                                                  Min="5"
@@ -120,7 +119,7 @@
 
                                 <InlineActions>
                                     <Button Text="Reset local copy"
-                                            ButtonStyle="@(ButtonStyle.Light)"
+                                            Tone="ButtonTone.Default"
                                             Variant="@(Variant.Outlined)"
                                             Click="ResetSettingsAsync"
                                             Disabled="@isBusy" />
@@ -145,11 +144,11 @@
                                         <StatusBadge Text="@maintenanceCapability.Status" Tone="@maintenanceCapability.Tone" />
                                         <InlineActions>
                                             <Button Text="Config"
-                                                    ButtonStyle="@(ButtonStyle.Light)"
+                                                    Tone="ButtonTone.Default"
                                                     Variant="@(Variant.Outlined)"
                                                     Click="@(() => HandleSettingsTabChanged(1))" />
                                             <Button Text="Maintenance"
-                                                    ButtonStyle="@(ButtonStyle.Light)"
+                                                    Tone="ButtonTone.Default"
                                                     Variant="@(Variant.Outlined)"
                                                     Click="@(() => HandleSettingsTabChanged(2))" />
                                         </InlineActions>
@@ -165,7 +164,7 @@
                         <FormStack>
                             <FormRow Split="true">
                                 <FormField Text="Config key">
-                                    <TextBox Value="@configKey"
+                                    <TextInput Value="@configKey"
                                              ValueChanged="HandleConfigKeyChanged"
                                              Placeholder="Addresses.API"
                                              Disabled="@isBusy" />
@@ -180,7 +179,7 @@
                             </FormRow>
 
                             <FormField Text="Config value">
-                                <TextArea Value="@configValue"
+                                <TextAreaInput Value="@configValue"
                                           ValueChanged="HandleConfigValueChanged"
                                           Rows="6"
                                           Placeholder="@configValuePlaceholder"
@@ -190,12 +189,12 @@
                             <InlineActions>
                                 <Button Text="Get key" Click="LoadConfigValueAsync" Disabled="@isBusy" />
                                 <Button Text="Set key"
-                                        ButtonStyle="@(ButtonStyle.Light)"
+                                        Tone="ButtonTone.Default"
                                         Variant="@(Variant.Outlined)"
                                         Click="SaveConfigValueAsync"
                                         Disabled="@isBusy" />
                                 <Button Text="Load full config"
-                                        ButtonStyle="@(ButtonStyle.Light)"
+                                        Tone="ButtonTone.Default"
                                         Variant="@(Variant.Outlined)"
                                         Click="LoadFullConfigAsync"
                                         Disabled="@isBusy" />
@@ -223,12 +222,12 @@
                             <InlineActions>
                                 <Button Text="Repo version" Click="LoadRepoVersionAsync" Disabled="@isBusy" />
                                 <Button Text="Run repo gc"
-                                        ButtonStyle="@(ButtonStyle.Light)"
+                                        Tone="ButtonTone.Default"
                                         Variant="@(Variant.Outlined)"
                                         Click="RunRepoGcAsync"
                                         Disabled="@isBusy" />
                                 <Button Text="Shutdown node"
-                                        ButtonStyle="@(ButtonStyle.Danger)"
+                                        Tone="ButtonTone.Danger"
                                         Variant="@(Variant.Text)"
                                         Click="ShutdownNodeAsync"
                                         Disabled="@isBusy" />

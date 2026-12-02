@@ -184,7 +184,7 @@
                         Click="@(() => OnAccept.InvokeAsync(Request.Request.RequestId))"
                         Disabled="@IsBusy" />
                 <Button Text="@(IsBusy ? "Rejecting..." : "Reject")"
-                        ButtonStyle="@(ButtonStyle.Light)"
+                        Tone="ButtonTone.Default"
                         Variant="@(Variant.Outlined)"
                         Click="@(() => OnReject.InvokeAsync(Request.Request.RequestId))"
                         Disabled="@IsBusy" />

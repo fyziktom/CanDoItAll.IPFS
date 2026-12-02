@@ -84,7 +84,10 @@ namespace Ipfs.Engine.Cryptography
             }
 
             // Build the certificate.
-            var dn = new X509Name($"CN={ekey.Id}, OU=keystore, O=ipfs");
+            const int maximumCommonNameLength = 64;
+            var dn = ekey.Id.Length <= maximumCommonNameLength
+                ? new X509Name($"CN={ekey.Id}, OU=keystore, O=ipfs")
+                : new X509Name($"CN=IPFS key, UID={ekey.Id}, OU=keystore, O=ipfs");
             var ski = new SubjectKeyIdentifier(Base58.Decode(ekey.Id));
             // Not a certificate authority.
             // TODO: perhaps the "self" key is a CA and all other keys issued by it.

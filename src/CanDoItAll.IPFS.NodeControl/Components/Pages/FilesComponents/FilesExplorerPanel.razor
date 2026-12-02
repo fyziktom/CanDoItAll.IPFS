@@ -10,7 +10,7 @@
             else
             {
                 <Button Text="Pinned roots"
-                        ButtonStyle="@(ButtonStyle.Light)"
+                        Tone="ButtonTone.Default"
                         Click="OnOpenPinnedRoots"
                         Disabled="@IsBusy" />
 
@@ -19,7 +19,7 @@
                     var isCurrent = string.Equals(CurrentFolderSnapshot.NormalizedPath, breadcrumb.Path, StringComparison.Ordinal);
 
                     <Button Text="@breadcrumb.Label"
-                            ButtonStyle="@(isCurrent ? ButtonStyle.Info : ButtonStyle.Light)"
+                            Tone="@(isCurrent ? ButtonTone.Info : ButtonTone.Default)"
                             Variant="@(isCurrent ? Variant.Filled : Variant.Text)"
                             Click="@(() => OnOpenBreadcrumb.InvokeAsync(breadcrumb))"
                             Disabled="@(IsBusy || isCurrent)" />

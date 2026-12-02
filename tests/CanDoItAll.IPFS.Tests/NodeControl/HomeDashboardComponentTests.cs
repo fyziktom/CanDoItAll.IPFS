@@ -31,7 +31,7 @@ public sealed class HomeDashboardComponentTests
             TimeoutSeconds = 15
         });
 
-        var cut = context.RenderComponent<Home>();
+        var cut = context.Render<Home>();
 
         cut.WaitForAssertion(() =>
         {
@@ -62,7 +62,7 @@ public sealed class HomeDashboardComponentTests
             TimeoutSeconds = 15
         });
 
-        var cut = context.RenderComponent<Home>();
+        var cut = context.Render<Home>();
 
         cut.WaitForAssertion(() =>
         {
@@ -72,9 +72,9 @@ public sealed class HomeDashboardComponentTests
         }, TimeSpan.FromSeconds(10));
     }
 
-    private static Bunit.TestContext CreateContext(NodeConnectionSettings settings)
+    private static BunitContext CreateContext(NodeConnectionSettings settings)
     {
-        var context = new Bunit.TestContext();
+        var context = new BunitContext();
         var tempRoot = Path.Combine(Path.GetTempPath(), $"home-dashboard-ui-{Guid.NewGuid():N}");
         Directory.CreateDirectory(tempRoot);
         context.JSInterop.Mode = JSRuntimeMode.Loose;

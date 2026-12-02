@@ -11,11 +11,11 @@
         <HeaderActions>
             <InlineActions>
                 <Button Text="File upload"
-                        ButtonStyle="@(ShowCreateTextPanel ? ButtonStyle.Light : ButtonStyle.Info)"
+                        Tone="@(ShowCreateTextPanel ? ButtonTone.Default : ButtonTone.Info)"
                         Click="OnShowFileUpload"
                         Disabled="@IsBusy" />
                 <Button Text="Create text"
-                        ButtonStyle="@(ShowCreateTextPanel ? ButtonStyle.Info : ButtonStyle.Light)"
+                        Tone="@(ShowCreateTextPanel ? ButtonTone.Info : ButtonTone.Default)"
                         Click="OnShowCreateText"
                         Disabled="@IsBusy" />
             </InlineActions>
@@ -79,7 +79,7 @@
             {
                 <FormStack>
                     <FormField Text="File name">
-                        <TextBox Value="@TextFileName"
+                        <TextInput Value="@TextFileName"
                                  ValueChanged="TextFileNameChanged"
                                  Immediate="true"
                                  Placeholder="note.txt"
@@ -127,7 +127,7 @@
                     </Row>
 
                     <FormField Text="Text content">
-                        <TextArea Value="@TextContent"
+                        <TextAreaInput Value="@TextContent"
                                   ValueChanged="TextContentChanged"
                                   Immediate="true"
                                   Rows="10"
@@ -141,7 +141,7 @@
         <Footer>
             <InlineActions>
                 <Button Text="Close"
-                        ButtonStyle="@(ButtonStyle.Light)"
+                        Tone="ButtonTone.Default"
                         Variant="@(Variant.Text)"
                         Click="OnClose" />
 

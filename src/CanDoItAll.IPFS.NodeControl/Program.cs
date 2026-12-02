@@ -29,6 +29,7 @@ if (runningFromSourceTree)
 
 // Add services to the container.
 builder.Services.AddIpfsNodeControlApplication(builder.Configuration);
+Ipfs.Server.ManagedInstanceLifetime.Register(builder.Services);
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders =

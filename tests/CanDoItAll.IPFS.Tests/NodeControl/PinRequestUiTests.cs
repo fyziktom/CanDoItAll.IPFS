@@ -36,7 +36,7 @@ public sealed class PinRequestUiTests
             var workflow = context.Services.GetRequiredService<RemotePinRequestWorkflowService>();
             var stored = workflow.Enqueue(CreateEnvelope("Backup copy", "Please pin this folder for the remote team."));
 
-            var cut = context.RenderComponent<PinRequests>();
+            var cut = context.Render<PinRequests>();
 
             cut.WaitForAssertion(() =>
             {
@@ -87,7 +87,7 @@ public sealed class PinRequestUiTests
                 item.RespondedAtUtc = DateTimeOffset.UtcNow;
             });
 
-            var cut = context.RenderComponent<PinRequests>();
+            var cut = context.Render<PinRequests>();
 
             cut.WaitForAssertion(() =>
             {
@@ -124,7 +124,7 @@ public sealed class PinRequestUiTests
             var workflow = context.Services.GetRequiredService<RemotePinRequestWorkflowService>();
             workflow.Enqueue(CreateEnvelope("Quarterly archive", "Keep a second copy on the backup receiver."));
 
-            var cut = context.RenderComponent<MainLayout>(parameters => parameters
+            var cut = context.Render<MainLayout>(parameters => parameters
                 .Add(layout => layout.Body, (RenderFragment)(builder => builder.AddMarkupContent(0, "<h1>Dashboard</h1>"))));
 
             cut.WaitForAssertion(() =>
@@ -152,6 +152,9 @@ public sealed class PinRequestUiTests
         private const string SideMenuModulePath =
             "./_content/CanDoItAll.Components.BaseLib/Components/Navigation/SideMenu.razor.js";
 
+        private const string NotificationModulePath =
+            "./_content/CanDoItAll.Components.BaseLib/Components/Feedback/Notification.razor.js";
+
         private readonly SideMenuTestJsModule module = new();
 
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
@@ -169,9 +172,9 @@ public sealed class PinRequestUiTests
             }
 
             if (args is not [string modulePath]
-                || !string.Equals(modulePath, SideMenuModulePath, StringComparison.Ordinal))
+                || modulePath is not (SideMenuModulePath or NotificationModulePath))
             {
-                throw new InvalidOperationException("The layout imported an unexpected JavaScript module.");
+                throw new InvalidOperationException($"The layout imported an unexpected JavaScript module: {args?.FirstOrDefault()}.");
             }
 
             return ValueTask.FromResult((TValue)(object)module);
@@ -258,9 +261,9 @@ public sealed class PinRequestUiTests
             => Task.FromResult(true);
     }
 
-    private static Bunit.TestContext CreateContext(Uri baseAddress, string tempRoot)
+    private static BunitContext CreateContext(Uri baseAddress, string tempRoot)
     {
-        var context = new Bunit.TestContext();
+        var context = new BunitContext();
         context.JSInterop.Mode = JSRuntimeMode.Loose;
         context.Services.AddLogging(builder => builder.SetMinimumLevel(LogLevel.Debug));
         context.Services.AddCanDoItAllBaseLib();

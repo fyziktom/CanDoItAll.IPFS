@@ -188,13 +188,14 @@ namespace Ipfs.Engine.Cryptography
                 if (ri.RecipientID.SubjectKeyIdentifier is byte[] ski)
                     return new MultiHash(ski);
 
-                // Issuer is CN=<kid>,OU=keystore,O=ipfs
+                // Long peer identifiers use UID because the X.509 common name is limited to 64 characters.
                 var issuer = ri.RecipientID.Issuer;
                 if (issuer?.GetValueList(X509Name.OU).Contains("keystore") == true
                     && issuer.GetValueList(X509Name.O).Contains("ipfs"))
                 {
-                    var cn = issuer.GetValueList(X509Name.CN)[0] as string;
-                    return new MultiHash(cn);
+                    var ids = issuer.GetValueList(X509Name.UID);
+                    var id = ids.Count == 1 ? ids[0] : issuer.GetValueList(X509Name.CN)[0];
+                    return new MultiHash(id);
                 }
             }
             catch (Exception e)

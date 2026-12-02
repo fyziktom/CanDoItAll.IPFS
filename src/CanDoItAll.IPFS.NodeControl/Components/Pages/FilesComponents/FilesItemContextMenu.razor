@@ -10,7 +10,7 @@
                 @if (CanShare)
                 {
                     <Button Text="Share"
-                            ButtonStyle="@(ButtonStyle.Light)"
+                            Tone="ButtonTone.Default"
                             Variant="@(Variant.Text)"
                             Click="OnShare"
                             class="w-full justify-start" />
@@ -19,7 +19,7 @@
                 @if (CanUnpin)
                 {
                     <Button Text="Unpin"
-                            ButtonStyle="@(ButtonStyle.Warning)"
+                            Tone="ButtonTone.Warning"
                             Variant="@(Variant.Text)"
                             Click="OnUnpin"
                             class="w-full justify-start" />

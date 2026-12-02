@@ -29,7 +29,7 @@ public sealed class NodeControlPageSmokeTests
         try
         {
             using var context = CreateContext(host.BaseAddress, tempRoot);
-            var cut = context.RenderComponent<Settings>();
+            var cut = context.Render<Settings>();
 
             cut.WaitForAssertion(() =>
             {
@@ -67,7 +67,7 @@ public sealed class NodeControlPageSmokeTests
         try
         {
             using var context = CreateContext(host.BaseAddress, tempRoot);
-            var cut = context.RenderComponent<Network>();
+            var cut = context.Render<Network>();
 
             cut.WaitForAssertion(() =>
             {
@@ -94,7 +94,7 @@ public sealed class NodeControlPageSmokeTests
         try
         {
             using var context = CreateContext(host.BaseAddress, tempRoot);
-            var cut = context.RenderComponent<Content>();
+            var cut = context.Render<Content>();
 
             cut.WaitForAssertion(() =>
             {
@@ -110,9 +110,9 @@ public sealed class NodeControlPageSmokeTests
         }
     }
 
-    private static Bunit.TestContext CreateContext(Uri baseAddress, string tempRoot)
+    private static BunitContext CreateContext(Uri baseAddress, string tempRoot)
     {
-        var context = new Bunit.TestContext();
+        var context = new BunitContext();
         context.JSInterop.Mode = JSRuntimeMode.Loose;
         context.Services.AddLogging(builder => builder.SetMinimumLevel(LogLevel.Debug));
         context.Services.AddCanDoItAllBaseLib();

@@ -34,7 +34,7 @@
             <Actions>
                 <Button Text="Refresh" Click="LoadAsync" />
                 <Button Text="Stop PubSub"
-                        ButtonStyle="@(ButtonStyle.Warning)"
+                        Tone="ButtonTone.Warning"
                         Variant="@(Variant.Text)"
                         Click="StopSubscriptionAsync"
                         Disabled="@(!isSubscribed)" />
@@ -64,7 +64,6 @@
 
         <Tabs SelectedIndex="@networkTabIndex"
               SelectedIndexChanged="HandleNetworkTabChanged"
-              Variant="@(TabsVariant.WorkspacePrimary)"
               BorderMode="@(TabsBorderMode.Soft)"
               Tone="@(TabsTone.Secondary)"
               OverflowMode="@(TabsOverflowMode.Scroll)"
@@ -80,21 +79,21 @@
                                 <Stack Gap="1rem">
                                     <div class="node-inline-fields">
                                         <FormField Text="Peer multiaddress">
-                                            <TextBox Value="@connectAddress"
+                                            <TextInput Value="@connectAddress"
                                                      ValueChanged="HandleConnectAddressChanged"
                                                      Placeholder="/ip4/.../tcp/.../p2p/..."
                                                      Disabled="@isBusy" />
                                         </FormField>
 
                                         <FormField Text="Bootstrap address">
-                                            <TextBox Value="@bootstrapAddress"
+                                            <TextInput Value="@bootstrapAddress"
                                                      ValueChanged="HandleBootstrapAddressChanged"
                                                      Placeholder="/ip4/.../tcp/.../p2p/..."
                                                      Disabled="@isBusy" />
                                         </FormField>
 
                                         <FormField Text="Filter address">
-                                            <TextBox Value="@filterAddress"
+                                            <TextInput Value="@filterAddress"
                                                      ValueChanged="HandleFilterAddressChanged"
                                                      Placeholder="/ip4/.../ipcidr/..."
                                                      Disabled="@isBusy" />
@@ -103,14 +102,14 @@
 
                                     <div class="node-inline-fields">
                                         <FormField Text="Known node host or API URL">
-                                            <TextBox Value="@knownNodeHost"
+                                            <TextInput Value="@knownNodeHost"
                                                      ValueChanged="HandleKnownNodeHostChanged"
                                                      Placeholder="192.168.0.191 or http://rpi3:5001"
                                                      Disabled="@isBusy" />
                                         </FormField>
 
                                         <FormField Text="Known node API port">
-                                            <Numeric TValue="int"
+                                            <NumberInput TValue="int"
                                                      Value="@knownNodeApiPort"
                                                      ValueChanged="HandleKnownNodeApiPortChanged"
                                                      Min="1"
@@ -120,7 +119,7 @@
                                         </FormField>
 
                                         <FormField Text="Known node swarm port">
-                                            <Numeric TValue="int"
+                                            <NumberInput TValue="int"
                                                      Value="@knownNodeSwarmPort"
                                                      ValueChanged="HandleKnownNodeSwarmPortChanged"
                                                      Min="1"
@@ -133,12 +132,12 @@
                                     <InlineActions>
                                         <Button Text="Connect" Click="ConnectAsync" Disabled="@isBusy" />
                                         <Button Text="Disconnect"
-                                                ButtonStyle="@(ButtonStyle.Light)"
+                                                Tone="ButtonTone.Default"
                                                 Variant="@(Variant.Outlined)"
                                                 Click="DisconnectAsync"
                                                 Disabled="@isBusy" />
                                         <Button Text="Resolve and connect"
-                                                ButtonStyle="@(ButtonStyle.Light)"
+                                                Tone="ButtonTone.Default"
                                                 Variant="@(Variant.Outlined)"
                                                 Click="ConnectKnownNodeAsync"
                                                 Disabled="@isBusy" />
@@ -146,32 +145,32 @@
 
                                     <InlineActions>
                                         <Button Text="Add bootstrap"
-                                                ButtonStyle="@(ButtonStyle.Light)"
+                                                Tone="ButtonTone.Default"
                                                 Variant="@(Variant.Outlined)"
                                                 Click="AddBootstrapAsync"
                                                 Disabled="@isBusy" />
                                         <Button Text="Remove bootstrap"
-                                                ButtonStyle="@(ButtonStyle.Warning)"
+                                                Tone="ButtonTone.Warning"
                                                 Variant="@(Variant.Text)"
                                                 Click="RemoveBootstrapAsync"
                                                 Disabled="@isBusy" />
                                         <Button Text="Restore defaults"
-                                                ButtonStyle="@(ButtonStyle.Light)"
+                                                Tone="ButtonTone.Default"
                                                 Variant="@(Variant.Outlined)"
                                                 Click="RestoreDefaultBootstrapAsync"
                                                 Disabled="@isBusy" />
                                         <Button Text="Clear bootstrap"
-                                                ButtonStyle="@(ButtonStyle.Warning)"
+                                                Tone="ButtonTone.Warning"
                                                 Variant="@(Variant.Text)"
                                                 Click="ClearBootstrapAsync"
                                                 Disabled="@isBusy" />
                                         <Button Text="Add filter"
-                                                ButtonStyle="@(ButtonStyle.Light)"
+                                                Tone="ButtonTone.Default"
                                                 Variant="@(Variant.Outlined)"
                                                 Click="AddFilterAsync"
                                                 Disabled="@isBusy" />
                                         <Button Text="Remove filter"
-                                                ButtonStyle="@(ButtonStyle.Warning)"
+                                                Tone="ButtonTone.Warning"
                                                 Variant="@(Variant.Text)"
                                                 Click="RemoveFilterAsync"
                                                 Disabled="@isBusy" />
@@ -249,14 +248,14 @@
                         <div class="space-y-4">
                             <div class="node-inline-fields">
                                 <FormField Text="Peer ID">
-                                    <TextBox Value="@dhtPeerId"
+                                    <TextInput Value="@dhtPeerId"
                                              ValueChanged="HandleDhtPeerIdChanged"
                                              Placeholder="12D3KooW..."
                                              Disabled="@isBusy" />
                                 </FormField>
 
                                 <FormField Text="Provider CID">
-                                    <TextBox Value="@providerCid"
+                                    <TextInput Value="@providerCid"
                                              ValueChanged="HandleProviderCidChanged"
                                              Placeholder="bafy..."
                                              Disabled="@isBusy" />
@@ -266,7 +265,7 @@
                             <div class="node-action-row">
                                 <Button Text="Find peer" Click="FindPeerAsync" Disabled="@isBusy" />
                                 <Button Text="Find providers"
-                                        ButtonStyle="@(ButtonStyle.Light)"
+                                        Tone="ButtonTone.Default"
                                         Variant="@(Variant.Outlined)"
                                         Click="FindProvidersAsync"
                                         Disabled="@isBusy" />
@@ -315,14 +314,14 @@
                             <div class="space-y-4">
                                 <div class="node-inline-fields">
                                     <FormField Text="Topic">
-                                        <TextBox Value="@pubSubTopic"
+                                        <TextInput Value="@pubSubTopic"
                                                  ValueChanged="HandlePubSubTopicChanged"
                                                  Placeholder="operators"
                                                  Disabled="@isBusy" />
                                     </FormField>
 
                                     <FormField Text="Subscription topic">
-                                        <TextBox Value="@subscriptionTopic"
+                                        <TextInput Value="@subscriptionTopic"
                                                  ValueChanged="HandleSubscriptionTopicChanged"
                                                  Placeholder="operators"
                                                  Disabled="@isBusy" />
@@ -330,7 +329,7 @@
                                 </div>
 
                                 <FormField Text="Message">
-                                    <TextArea Value="@pubSubMessage"
+                                    <TextAreaInput Value="@pubSubMessage"
                                               ValueChanged="HandlePubSubMessageChanged"
                                               Rows="5"
                                               Placeholder="Broadcast a text payload to the chosen topic."
@@ -340,12 +339,12 @@
                                 <div class="node-action-row">
                                     <Button Text="List topic peers" Click="LoadPubSubPeersAsync" Disabled="@isBusy" />
                                     <Button Text="Publish message"
-                                            ButtonStyle="@(ButtonStyle.Light)"
+                                            Tone="ButtonTone.Default"
                                             Variant="@(Variant.Outlined)"
                                             Click="PublishPubSubAsync"
                                             Disabled="@isBusy" />
                                     <Button Text="Subscribe"
-                                            ButtonStyle="@(ButtonStyle.Light)"
+                                            Tone="ButtonTone.Default"
                                             Variant="@(Variant.Outlined)"
                                             Click="StartSubscriptionAsync"
                                             Disabled="@isBusy" />

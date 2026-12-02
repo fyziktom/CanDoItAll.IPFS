@@ -19,7 +19,7 @@ public sealed class PinRequestComponentsTests
         using var context = CreateContext();
         PinRequestFilter? selectedFilter = null;
 
-        var cut = context.RenderComponent<PinRequestsFilterToolbar>(parameters => parameters
+        var cut = context.Render<PinRequestsFilterToolbar>(parameters => parameters
             .Add(component => component.Filters,
             [
                 new PinRequestFilterSummary(PinRequestFilter.All, "All", 3, false),
@@ -50,7 +50,7 @@ public sealed class PinRequestComponentsTests
         string? openedRequestId = null;
         PinRequestCopyRequest? copied = null;
 
-        var cut = context.RenderComponent<PinRequestCard>(parameters => parameters
+        var cut = context.Render<PinRequestCard>(parameters => parameters
             .Add(component => component.Request, request)
             .Add(component => component.IsBusy, false)
             .Add(component => component.OnOpenDetails, requestId => openedRequestId = requestId)
@@ -85,7 +85,7 @@ public sealed class PinRequestComponentsTests
         var request = CreateStoredRequest();
         PinRequestCopyRequest? copied = null;
 
-        var cut = context.RenderComponent<PinRequestDetailsDialog>(parameters => parameters
+        var cut = context.Render<PinRequestDetailsDialog>(parameters => parameters
             .Add(component => component.Request, request)
             .Add(component => component.IsBusy, false)
             .Add(component => component.OnCopy, copyRequest => copied = copyRequest));
@@ -103,9 +103,9 @@ public sealed class PinRequestComponentsTests
         Assert.IsNotNull(copied);
     }
 
-    private static Bunit.TestContext CreateContext()
+    private static BunitContext CreateContext()
     {
-        var context = new Bunit.TestContext();
+        var context = new BunitContext();
         context.JSInterop.Mode = JSRuntimeMode.Loose;
         context.Services.AddCanDoItAllBaseLib();
         return context;

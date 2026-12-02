@@ -85,13 +85,13 @@ public sealed class ApplicationLogStoreTests
                 0,
                 "System.Exception: failure"));
 
-            using var context = new Bunit.TestContext();
+            using var context = new BunitContext();
             context.JSInterop.Mode = JSRuntimeMode.Loose;
             context.Services.AddLogging(builder => builder.SetMinimumLevel(LogLevel.Debug));
             context.Services.AddCanDoItAllBaseLib();
             context.Services.AddSingleton(store);
 
-            var cut = context.RenderComponent<Logs>();
+            var cut = context.Render<Logs>();
 
             cut.WaitForAssertion(() =>
             {

@@ -33,12 +33,12 @@
                         <Button Text="Copy"
                                 Size="@(ButtonSize.Small)"
                                 Variant="@(Variant.Text)"
-                                ButtonStyle="@(ButtonStyle.Light)"
+                                Tone="ButtonTone.Default"
                                 Click="HandleCopyAsync" />
                     </End>
 
                     <ChildContent>
-                        <TextBox Value="@TargetItem.Target"
+                        <TextInput Value="@TargetItem.Target"
                                  ReadOnly="true" />
                     </ChildContent>
                 </FormField>
@@ -67,11 +67,11 @@
         <Footer>
             <InlineActions>
                 <Button Text="Cancel"
-                        ButtonStyle="@(ButtonStyle.Light)"
+                        Tone="ButtonTone.Default"
                         Variant="@(Variant.Text)"
                         Click="OnClose" />
                 <Button Text="@(DeleteImmediately ? "Unpin and collect" : "Unpin")"
-                        ButtonStyle="@(ButtonStyle.Warning)"
+                        Tone="ButtonTone.Warning"
                         Click="OnConfirm"
                         Disabled="@IsBusy" />
             </InlineActions>
