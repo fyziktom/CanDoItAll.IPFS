@@ -87,7 +87,10 @@ namespace Ipfs.Engine.Migration
             }
 
             var currentVersion = CurrentVersion;
-            var increment = CurrentVersion < version ? 1 : -1;
+            if (currentVersion != 0 && !Migrations.Any(migration => migration.Version == currentVersion)) {
+                throw new InvalidDataException($"The installed IPFS engine cannot open repository version {currentVersion}. Its latest supported version is {LatestVersion}.");
+            }
+            var increment = currentVersion < version ? 1 : -1;
             while (currentVersion != version)
             {
                 var nextVersion = currentVersion + increment;

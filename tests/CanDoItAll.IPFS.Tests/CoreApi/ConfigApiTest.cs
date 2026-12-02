@@ -1,7 +1,8 @@
 ﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Newtonsoft.Json.Linq;
 using System;
-using System.Text;
+using System.IO;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace Ipfs.Engine
@@ -12,6 +13,20 @@ namespace Ipfs.Engine
     {
         const string apiAddress = "/ip4/127.0.0.1/tcp/";
         const string gatewayAddress = "/ip4/127.0.0.1/tcp/";
+
+        [TestMethod]
+        public async Task ShorterConfigSurvivesColdReopenWithConcurrentUpdates() {
+            using var node = new TempNode();
+            await node.Config.SetAsync("Example.Value", new string('x', 4096));
+            await Task.WhenAll(node.Config.SetAsync("Example.Value", "short"), node.Config.SetAsync("Example.Keep", "retained"));
+
+            var path = Path.Combine(node.Options.Repository.Folder, "config");
+            using var stored = JsonDocument.Parse(await File.ReadAllTextAsync(path));
+            Assert.AreEqual("short", stored.RootElement.GetProperty("Example").GetProperty("Value").GetString());
+            using var reopened = new IpfsEngine(TestFixture.Passphrase.ToCharArray());
+            reopened.Options.Repository.Folder = node.Options.Repository.Folder;
+            Assert.AreEqual("retained", (string)await reopened.Config.GetAsync("Example.Keep"));
+        }
 
         [TestMethod]
         public async Task Get_Entire_Config()
