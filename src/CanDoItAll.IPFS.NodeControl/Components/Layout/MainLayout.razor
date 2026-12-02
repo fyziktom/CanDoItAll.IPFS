@@ -12,7 +12,8 @@
 @inject ILogger<MainLayout> Logger
 
 <ThemeHost ThemeKey="@CadThemes.Light">
-    <Layout FitViewport="true"
+    <Layout Class="node-control-layout"
+            FitViewport="true"
             LockOverflow="true">
         <SideMenu MenuId="@MenuId"
                   Title="IPFS Node Control"

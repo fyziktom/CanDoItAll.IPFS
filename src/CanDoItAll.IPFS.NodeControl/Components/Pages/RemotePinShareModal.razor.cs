@@ -190,23 +190,10 @@ public partial class RemotePinShareModal
             sentLive = true;
             resultRequestId = stored.Request.RequestId;
             resultMessage = $"{GetEnvelopeModeLabel(envelope)} request delivered to {receiver.Label} for review.";
-
-            NotificationService.Notify(new NotificationMessage
-            {
-                Severity = NotificationSeverity.Success,
-                Summary = "Pin request sent",
-                Detail = stored.Request.Content.DisplayName
-            });
         }
         catch (Exception ex)
         {
             errorMessage = ex.Message;
-            NotificationService.Notify(new NotificationMessage
-            {
-                Severity = NotificationSeverity.Error,
-                Summary = "Pin request failed",
-                Detail = ex.Message
-            });
         }
         finally
         {
@@ -241,24 +228,11 @@ public partial class RemotePinShareModal
 
             sentLive = false;
             resultRequestId = envelope.RequestId;
-            resultMessage = $"Downloaded {fileName}. The receiver can import it into the pin-request inbox.";
-
-            NotificationService.Notify(new NotificationMessage
-            {
-                Severity = NotificationSeverity.Info,
-                Summary = "Request exported",
-                Detail = fileName
-            });
+            resultMessage = "The receiver can import the downloaded JSON file into the pin-request inbox.";
         }
         catch (Exception ex)
         {
             errorMessage = ex.Message;
-            NotificationService.Notify(new NotificationMessage
-            {
-                Severity = NotificationSeverity.Error,
-                Summary = "Export failed",
-                Detail = ex.Message
-            });
         }
         finally
         {

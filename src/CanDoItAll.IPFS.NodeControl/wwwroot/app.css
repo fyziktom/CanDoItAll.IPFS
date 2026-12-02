@@ -8,8 +8,18 @@ body {
     overflow: hidden;
 }
 
+@media (max-width: 767px) {
+    .node-control-layout {
+        flex-flow: column nowrap;
+    }
+}
+
 h1:focus {
     outline: none;
+}
+
+.cda-dialog__title {
+    overflow-wrap: anywhere;
 }
 
 .node-code-block {
@@ -144,7 +154,7 @@ h1:focus {
 
 .pin-request-field {
     display: grid;
-    grid-template-columns: min(38%, 7.5rem) minmax(0, 1fr);
+    grid-template-columns: min(35%, 6.5rem) minmax(0, 1fr);
     align-items: baseline;
     column-gap: 0.6rem;
     padding-block: 0.25rem;

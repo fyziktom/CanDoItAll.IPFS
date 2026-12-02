@@ -1,6 +1,5 @@
 @inject IJSRuntime JSRuntime
 @inject KnownRemotePinTargetBrowserStorage KnownRemotePinTargetBrowserStorage
-@inject NotificationService NotificationService
 @inject RemotePinShareService RemotePinShareService
 
 @if (TargetItem is not null)
@@ -15,7 +14,7 @@
                 }
                 <MetaList>
                     <span>@(TargetItem.IsDirectory ? "Folder" : "File") · @GetContentSummary(TargetItem)</span>
-                    <span>CID <CopyableMonoValue Value="@TargetItem.Target" AriaLabel="Copy content CID" /></span>
+                    <span>CID <CopyableMonoValue Value="@TargetItem.Target" title="@TargetItem.Target" AriaLabel="Copy content CID" /></span>
                 </MetaList>
 
                 @if (errorMessage is not null)
@@ -29,10 +28,10 @@
                         <p>@resultMessage</p>
                     </Alert>
                     <MetaList>
-                        <span>Request ID <CopyableMonoValue Value="@resultRequestId" AriaLabel="Copy request ID" /></span>
+                        <span>Request ID <CopyableMonoValue Value="@resultRequestId" title="@resultRequestId" AriaLabel="Copy request ID" /></span>
                         @if (sentLive && SelectedTarget is { } destination)
                         {
-                            <span>Receiver <CopyableMonoValue Value="@destination.ControlAppUrl" AriaLabel="Copy receiver URL" /></span>
+                            <span>Receiver <CopyableMonoValue Value="@destination.ControlAppUrl" title="@destination.ControlAppUrl" StartChars="36" EndChars="10" AriaLabel="Copy receiver URL" /></span>
                         }
                     </MetaList>
                 }
@@ -58,14 +57,14 @@
                             @if (SelectedTarget is { } targetInfo)
                             {
                                 <MetaList>
-                                    <span>Control app <CopyableMonoValue Value="@targetInfo.ControlAppUrl" AriaLabel="Copy receiver URL" /></span>
+                                    <span>Control app <CopyableMonoValue Value="@targetInfo.ControlAppUrl" title="@targetInfo.ControlAppUrl" StartChars="36" EndChars="10" AriaLabel="Copy receiver URL" /></span>
                                     @if (!string.IsNullOrWhiteSpace(targetInfo.LastKnownNodeLabel))
                                     {
                                         <span>Last seen: @targetInfo.LastKnownNodeLabel</span>
                                     }
                                     @if (!string.IsNullOrWhiteSpace(targetInfo.LastKnownPeerId))
                                     {
-                                        <span>Last known peer <CopyableMonoValue Value="@targetInfo.LastKnownPeerId" AriaLabel="Copy last known peer ID" /></span>
+                                        <span>Last known peer <CopyableMonoValue Value="@targetInfo.LastKnownPeerId" title="@targetInfo.LastKnownPeerId" AriaLabel="Copy last known peer ID" /></span>
                                     }
                                 </MetaList>
                                 @if (targetInfo.LastFailureMessage is not null && errorMessage is null)
@@ -109,20 +108,20 @@
                     {
                         <strong>Healthy receiver · @receiver.NodeLabel</strong>
                         <MetaList>
-                            <span>Control app <CopyableMonoValue Value="@destination.ControlAppUrl" AriaLabel="Copy receiver URL" /></span>
-                            <span>Peer ID <CopyableMonoValue Value="@receiver.PeerId" AriaLabel="Copy receiver peer ID" /></span>
+                            <span>Control app <CopyableMonoValue Value="@destination.ControlAppUrl" title="@destination.ControlAppUrl" StartChars="36" EndChars="10" AriaLabel="Copy receiver URL" /></span>
+                            <span>Peer ID <CopyableMonoValue Value="@receiver.PeerId" title="@receiver.PeerId" AriaLabel="Copy receiver peer ID" /></span>
                         </MetaList>
                         <details>
                             <summary>Receiver addresses</summary>
                             <Stack Gap="var(--cad-space-compact-gap)">
-                                <span>Node API <CopyableMonoValue Value="@receiver.NodeBaseUrl" AriaLabel="Copy receiver node API URL" /></span>
+                                <span>Node API <CopyableMonoValue Value="@receiver.NodeBaseUrl" title="@receiver.NodeBaseUrl" StartChars="36" EndChars="10" AriaLabel="Copy receiver node API URL" /></span>
                                 @if (!string.Equals(receiver.ControlAppUrl, destination.ControlAppUrl, StringComparison.Ordinal))
                                 {
-                                    <span>Advertised control app <CopyableMonoValue Value="@receiver.ControlAppUrl" AriaLabel="Copy advertised control URL" /></span>
+                                    <span>Advertised control app <CopyableMonoValue Value="@receiver.ControlAppUrl" title="@receiver.ControlAppUrl" StartChars="36" EndChars="10" AriaLabel="Copy advertised control URL" /></span>
                                 }
                                 @foreach (var address in receiver.Addresses)
                                 {
-                                    <CopyableMonoValue Value="@address" AriaLabel="@($"Copy peer address {address}")" />
+                                    <CopyableMonoValue Value="@address" title="@address" StartChars="36" EndChars="10" AriaLabel="@($"Copy peer address {address}")" />
                                 }
                             </Stack>
                         </details>

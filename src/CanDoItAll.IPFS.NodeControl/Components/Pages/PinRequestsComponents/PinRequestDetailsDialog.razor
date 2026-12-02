@@ -11,7 +11,7 @@
     </HeaderActions>
 
     <ChildContent>
-        <Stack Gap="1rem">
+        <Stack AlignItems="AlignItems.Stretch" Gap="1rem">
             @if (GetSecurityCalloutMessage(Request) is { Length: > 0 } securityMessage)
             {
                 <Alert AlertStyle="@GetSecurityStyle(Request.SecurityDisposition)">
