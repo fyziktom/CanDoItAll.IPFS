@@ -15,20 +15,11 @@
             OnClose="CloseAsync">
         <ChildContent>
             <Stack Gap="1rem">
-                <div class="rps-stepper" aria-label="Share steps">
-                    <div class="rps-step @(GetStepCssClass(1))">
-                        <span>1</span>
-                        <strong>Choose receiver</strong>
-                    </div>
-                    <div class="rps-step @(GetStepCssClass(2))">
-                        <span>2</span>
-                        <strong>Probe</strong>
-                    </div>
-                    <div class="rps-step @(GetStepCssClass(3))">
-                        <span>3</span>
-                        <strong>Note and send</strong>
-                    </div>
-                </div>
+                <Steps Value="@(shareStep - 1)" NavigationDisabled="true" aria-label="Share steps">
+                    <StepsItem Text="Choose receiver" />
+                    <StepsItem Text="Probe" />
+                    <StepsItem Text="Note and send" />
+                </Steps>
 
             @if (!string.IsNullOrWhiteSpace(errorMessage))
             {
@@ -75,14 +66,12 @@
                     }
                     else
                     {
-                        <div class="rps-card-grid">
+                        <Grid ColumnTemplate="repeat(auto-fit, minmax(min(100%, 14rem), 1fr))">
                             @foreach (var target in knownTargets)
                             {
-                                <button type="button"
-                                        class="rps-target-card @(IsSelectedTarget(target) ? "is-selected" : string.Empty)"
-                                        @onclick="@(() => SelectTarget(target.Id))">
-                                    <strong>@target.Label</strong>
-                                    <span>@target.ControlAppUrl</span>
+                                <SelectionListItem Title="@target.Label" Summary="@target.ControlAppUrl"
+                                                   IsSelected="@IsSelectedTarget(target)"
+                                                   OnSelect="@(() => SelectTarget(target.Id))">
                                     @if (!string.IsNullOrWhiteSpace(target.LastKnownNodeLabel))
                                     {
                                         <small>Last node: @target.LastKnownNodeLabel</small>
@@ -91,12 +80,12 @@
                                     {
                                         <small>Last issue: @target.LastFailureMessage</small>
                                     }
-                                </button>
+                                </SelectionListItem>
                             }
-                        </div>
+                        </Grid>
                     }
 
-                    <Row Gap="1rem" class="rps-add-grid">
+                    <Row Gap="1rem">
                         <Column Size="12" SizeXL="6">
                             <FormField Text="Receiver label">
                                 <TextInput Value="@newTargetLabel"
@@ -119,8 +108,7 @@
 
                     <Stack Orientation="Orientation.Horizontal"
                            Wrap="FlexWrap.Wrap"
-                           Gap="0.75rem"
-                           class="rps-actions">
+                           Gap="0.75rem">
                         <Button Text="Add receiver"
                                 Tone="ButtonTone.Default"
                                 Variant="@(Variant.Outlined)"
@@ -169,8 +157,7 @@
 
                         <Stack Orientation="Orientation.Horizontal"
                                Wrap="FlexWrap.Wrap"
-                               Gap="0.75rem"
-                               class="rps-actions">
+                               Gap="0.75rem">
                             <Button Text="Back"
                                     Tone="ButtonTone.Default"
                                     Variant="@(Variant.Outlined)"
@@ -187,8 +174,7 @@
 
                         <Stack Orientation="Orientation.Horizontal"
                                Wrap="FlexWrap.Wrap"
-                               Gap="0.75rem"
-                               class="rps-actions">
+                               Gap="0.75rem">
                             <Button Text="Back"
                                     Tone="ButtonTone.Default"
                                     Variant="@(Variant.Outlined)"
@@ -235,8 +221,7 @@
 
                     <Stack Orientation="Orientation.Horizontal"
                            Wrap="FlexWrap.Wrap"
-                           Gap="0.75rem"
-                           class="rps-actions">
+                           Gap="0.75rem">
                         <Button Text="Back"
                                 Tone="ButtonTone.Default"
                                 Variant="@(Variant.Outlined)"

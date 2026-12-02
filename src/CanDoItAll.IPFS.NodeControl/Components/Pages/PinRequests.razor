@@ -33,10 +33,9 @@
             <Actions>
                 <StatusBadge Tone="warning" Text="@($"{pendingCount} pending")" />
 
-                <label class="fx-panel-button rp-import-button">
-                    Import request
-                    <InputFile OnChange="HandleImportAsync" accept=".json,application/json" class="rp-import-button__input" />
-                </label>
+                <FormField Text="Import request">
+                    <FileInput Change="HandleImportAsync" Accept=".json,application/json" />
+                </FormField>
 
                 <HelpPopover AriaLabel="Show pin request help"
                              Heading="Pin requests"
@@ -72,7 +71,7 @@
                     </SectionCard>
 
                     <SectionCard Title="Review flow" Description="Request detail stays in a dialog so the inbox can remain dense.">
-                        <div class="node-list">
+                        <Stack Gap="0.65rem" class="min-w-0 break-words">
                             <SelectionListItem Title="Inspect sender and content"
                                                Eyebrow="Step 1"
                                                Meta="Dialog"
@@ -89,7 +88,7 @@
                                     <StatusBadge Text="Controlled" Tone="warning" />
                                 </Status>
                             </SelectionListItem>
-                        </div>
+                        </Stack>
                     </SectionCard>
 
                     <SectionCard Title="Import surface" Description="Use the header import action when a request arrives as JSON.">
@@ -106,22 +105,19 @@
             <Grid Gap="LayoutGap.Medium"
                   AlignItems="AlignItems.Start"
                   ColumnTemplateXl="minmax(0,1.35fr) minmax(24rem,0.65fr)">
-                <section class="rp-shell">
+                <PanelCard>
                     <PinRequestsFilterToolbar Filters="@filterSummaries"
                                               VisibleCount="@visibleRequests.Count"
                                               OnFilterSelected="SetFilter" />
 
                     @if (visibleRequests.Count == 0)
                     {
-                        <div class="rp-empty">
-                            <span class="fx-location__eyebrow">Filtered</span>
-                            <h2>No matching requests</h2>
-                            <p>Change the filter to inspect accepted, rejected, failed, or pending requests.</p>
-                        </div>
+                        <EmptyState Eyebrow="Filtered" Title="No matching requests"
+                                    Description="Change the filter to inspect accepted, rejected, failed, or pending requests." />
                     }
                     else
                     {
-                        <div class="rp-card-grid">
+                        <Grid ColumnTemplate="repeat(auto-fit, minmax(min(100%, 20rem), 1fr))">
                             @foreach (var request in visibleRequests)
                             {
                                 <PinRequestCard Request="request"
@@ -131,9 +127,9 @@
                                                 OnReject="RejectAsync"
                                                 OnCopy="CopyTextAsync" />
                             }
-                        </div>
+                        </Grid>
                     }
-                </section>
+                </PanelCard>
 
                 <Stack Gap="1rem">
                     <SectionCard Title="Queue posture" Description="Compact inbox state for the active review filter.">
@@ -146,7 +142,7 @@
                     </SectionCard>
 
                     <SectionCard Title="Review actions" Description="Details, accept, and reject stay on each request card and in the details dialog.">
-                        <div class="node-list">
+                        <Stack Gap="0.65rem" class="min-w-0 break-words">
                             @foreach (var filter in filterSummaries.Take(4))
                         {
                                 <SelectionListItem Title="@filter.Label"
@@ -158,7 +154,7 @@
                                     </Status>
                                 </SelectionListItem>
                             }
-                        </div>
+                        </Stack>
                     </SectionCard>
                 </Stack>
             </Grid>

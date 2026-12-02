@@ -34,6 +34,12 @@ NodeControl -------> Client -------> Core
      +-------------> NodeControl.Abstractions
 ```
 
+NodeControl builds BaseLib and CanvasLib from the Components submodule
+recorded in this repository. Shared Razor controls and theme tokens belong
+to BaseLib. The file
+browser owns its grid and file-preview geometry. The three public IPFS packages
+have no Components dependency.
+
 No product-project cycle is permitted.
 
 ## ADR-001: Extract the IPFS protocol core from the engine
@@ -93,7 +99,7 @@ an implementation dependency.
   compatibility name.
 - Invalid client base addresses and API paths fail before an HTTP request is sent.
 - Package output contains Client, Core, and Engine packages with correct dependency
-  direction, package README, source metadata, and repository-owned license.
+  direction, package README, source metadata, MIT license expression, and third-party notices.
 - A refreshed CodeAnalytics dependency analysis reports no product-project cycle.
 
 ### Verification

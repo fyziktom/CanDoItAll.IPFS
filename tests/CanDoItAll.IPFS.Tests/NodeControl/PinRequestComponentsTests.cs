@@ -70,7 +70,7 @@ public sealed class PinRequestComponentsTests
 
         cut.Find("code[title='12D3KooWSender']")
             .ParentElement!
-            .QuerySelector("button.rp-copy-button")!
+            .QuerySelector("button")!
             .Click();
 
         Assert.AreEqual(request.Request.RequestId, openedRequestId);
@@ -97,7 +97,7 @@ public sealed class PinRequestComponentsTests
 
         cut.Find("code[title='bafy-request']")
             .ParentElement!
-            .QuerySelector("button.rp-copy-button")!
+            .QuerySelector("button")!
             .Click();
 
         Assert.IsNotNull(copied);

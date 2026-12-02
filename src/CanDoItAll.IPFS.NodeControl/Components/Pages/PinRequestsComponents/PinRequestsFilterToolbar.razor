@@ -1,18 +1,16 @@
-<div class="rp-toolbar">
-    <div class="rp-filters">
+<Stack Gap="0.5rem">
+    <InlineActions>
         @foreach (var filter in Filters)
         {
-            <button type="button"
-                    class="rp-filter @(filter.IsActive ? "rp-filter--active" : null)"
-                    @onclick="@(() => OnFilterSelected.InvokeAsync(filter.Filter))">
-                <span>@filter.Label</span>
-                <strong>@filter.Count</strong>
-            </button>
+            <Button Text="@($"{filter.Label} {filter.Count}")"
+                    Variant="@(filter.IsActive ? Variant.Filled : Variant.Outlined)"
+                    aria-pressed="@(filter.IsActive ? "true" : "false")"
+                    Click="@(() => OnFilterSelected.InvokeAsync(filter.Filter))" />
         }
-    </div>
+    </InlineActions>
 
-    <p class="rp-toolbar__meta">@VisibleCount item@(VisibleCount == 1 ? string.Empty : "s") shown</p>
-</div>
+    <p>@VisibleCount item@(VisibleCount == 1 ? string.Empty : "s") shown</p>
+</Stack>
 
 @code {
     [Parameter] public required IReadOnlyList<PinRequestFilterSummary> Filters { get; set; }

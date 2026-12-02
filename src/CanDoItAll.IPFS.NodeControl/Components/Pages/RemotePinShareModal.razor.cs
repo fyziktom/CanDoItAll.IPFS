@@ -333,16 +333,6 @@ public partial class RemotePinShareModal
         return false;
     }
 
-    private string GetStepCssClass(int step)
-    {
-        if (shareStep == step)
-        {
-            return "is-current";
-        }
-
-        return shareStep > step ? "is-complete" : string.Empty;
-    }
-
     private string GetResultTitle()
         => resultTone switch
         {

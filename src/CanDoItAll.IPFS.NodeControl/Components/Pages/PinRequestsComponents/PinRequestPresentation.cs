@@ -1,3 +1,4 @@
+using CanDoItAll.Components.BaseLib;
 using System.Globalization;
 using CanDoItAll.IPFS.NodeControl.Models;
 using CanDoItAll.IPFS.NodeControl.Services;
@@ -80,13 +81,22 @@ public static class PinRequestPresentation
     public static string GetContentLabel(RemotePinContentSnapshot content)
         => content.IsDirectory ? "Folder" : "File";
 
-    public static string GetStateTone(RemotePinRequestState state)
+    public static string GetStateTone(RemotePinRequestState state) => BadgeToneFor(GetStateStyle(state));
+
+    private static string BadgeToneFor(AlertStyle style) => style switch {
+        AlertStyle.Success => "success",
+        AlertStyle.Warning => "warning",
+        AlertStyle.Danger => "danger",
+        _ => "info"
+    };
+
+    public static AlertStyle GetStateStyle(RemotePinRequestState state)
         => state switch
         {
-            RemotePinRequestState.Accepted => "success",
-            RemotePinRequestState.Rejected => "warning",
-            RemotePinRequestState.Failed => "error",
-            _ => "info"
+            RemotePinRequestState.Accepted => AlertStyle.Success,
+            RemotePinRequestState.Rejected => AlertStyle.Warning,
+            RemotePinRequestState.Failed => AlertStyle.Danger,
+            _ => AlertStyle.Info
         };
 
     public static string GetResultHeading(RemotePinRequestState state)
@@ -170,13 +180,15 @@ public static class PinRequestPresentation
             ? $"v{request.Version} signed"
             : $"v{request.Version} legacy";
 
-    public static string GetSecurityTone(RemotePinSecurityDisposition disposition)
+    public static string GetSecurityTone(RemotePinSecurityDisposition disposition) => BadgeToneFor(GetSecurityStyle(disposition));
+
+    public static AlertStyle GetSecurityStyle(RemotePinSecurityDisposition disposition)
         => disposition switch
         {
-            RemotePinSecurityDisposition.Verified => "success",
-            RemotePinSecurityDisposition.Compatibility => "warning",
-            RemotePinSecurityDisposition.Rejected => "error",
-            _ => "info"
+            RemotePinSecurityDisposition.Verified => AlertStyle.Success,
+            RemotePinSecurityDisposition.Compatibility => AlertStyle.Warning,
+            RemotePinSecurityDisposition.Rejected => AlertStyle.Danger,
+            _ => AlertStyle.Info
         };
 
     public static string GetPrimarySenderAddress(StoredRemotePinRequest request)

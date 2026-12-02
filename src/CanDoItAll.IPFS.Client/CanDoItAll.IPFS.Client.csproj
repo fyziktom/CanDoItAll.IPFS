@@ -17,7 +17,7 @@
     <PackageId>CanDoItAll.IPFS.Client</PackageId>
     <Authors>fyziktom</Authors>
     <Title>CanDoItAll IPFS Client</Title>
-    <Description>A typed HTTP client for communicating with a CanDoItAll IPFS node.</Description>
+    <Description>Asynchronous .NET 10 HTTP client for the CanDoItAll IPFS node API. Add and retrieve files by CID, manage pins, and query node and peer information.</Description>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>package-icon.png</PackageIcon>

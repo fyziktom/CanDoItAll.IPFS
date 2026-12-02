@@ -95,7 +95,7 @@ public sealed class PinRequestUiTests
                 StringAssert.Contains(cut.Markup, "Accepted archive");
             }, TimeSpan.FromSeconds(10));
 
-            cut.FindAll(".rp-filter")
+            cut.FindAll("button[aria-pressed]")
                 .Single(button => button.TextContent.Trim().StartsWith("Pending", StringComparison.Ordinal))
                 .Click();
 

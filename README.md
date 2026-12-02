@@ -23,7 +23,8 @@ This repository owns:
 This repository does not own:
 
 - the IPFS protocol specification or public IPFS network;
-- the `CanDoItAll.Components.*` packages, which are consumed from nuget.org;
+- CanDoItAll Components, the shared UI library pinned for NodeControl under
+  `vendor/CanDoItAll.Components`;
 - cross-repository standards and orchestration, which are maintained in
   `CanDoItAll.SharedInfo`.
 
@@ -39,13 +40,10 @@ This repository does not own:
 | `tests/CanDoItAll.IPFS.Client.Tests` | Isolated Client/Core transport and contract tests |
 | `tests/CanDoItAll.IPFS.Tests` | Unit, integration, contract, and UI-facing tests |
 
-Install the public packages directly from nuget.org:
-
-```powershell
-dotnet add package CanDoItAll.IPFS.Client
-dotnet add package CanDoItAll.IPFS.Core
-dotnet add package CanDoItAll.IPFS.Engine
-```
+Applications that connect to a running node install [Client](src/CanDoItAll.IPFS.Client/README.md).
+Hosts that run their own node in-process install [Engine](src/CanDoItAll.IPFS.Engine/README.md).
+Each brings [Core](src/CanDoItAll.IPFS.Core/README.md) transitively. Install Core on
+its own when implementing a protocol adapter or sharing CID and address types.
 
 ## Requirements
 
@@ -126,18 +124,18 @@ Tags named `v<version>` additionally publish the immutable semantic version tag.
 
 ## Packaging And Releases
 
-Preview or produce all public NuGet packages through the repository-owned entry point:
+Client, Core and Engine share the committed package version `0.42.0`. Build the
+candidate at that version from a reviewed checkout with the repository packaging tool:
 
 ```powershell
 .\tools\deployment\nugets\Build-NuGets.ps1 -WhatIf
-.\tools\deployment\nugets\Build-NuGets.ps1 `
-    -Configuration Release `
-    -Version 0.1.15 `
-    -OutputDirectory .\artifacts\packages
+.\tools\deployment\nugets\Build-NuGets.ps1 -Configuration Release
 ```
 
-The command restores, builds, tests, and packs without publishing. Publishing to a
-package source is a separate, explicitly authorized operation.
+The command restores, builds, tests and validates the archives in a fresh
+`artifacts/packages/<version>_<timestamp>` directory. `-Version` overrides all
+three package versions together. Publish the reviewed Core package before its
+Client and Engine dependents when the release is approved.
 
 Build standalone NodeControl/engine release bundles with:
 

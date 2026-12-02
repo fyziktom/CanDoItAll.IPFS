@@ -41,49 +41,44 @@
         </PageHeader>
     </Header>
     <ChildContent>
-        <section class="log-shell">
-            <div class="rp-filters">
+        <Stack Gap="0.75rem">
+            <InlineActions>
                 @foreach (var preset in windowPresets)
                 {
-                    <button type="button"
-                            class="rp-filter @(string.Equals(selectedWindow.Key, preset.Key, StringComparison.Ordinal) ? "rp-filter--active" : null)"
-                            @onclick="@(() => SelectWindow(preset))">
-                        <span>@preset.Label</span>
-                    </button>
+                    var selected = string.Equals(selectedWindow.Key, preset.Key, StringComparison.Ordinal);
+                    <Button Text="@preset.Label" Variant="@(selected ? Variant.Filled : Variant.Outlined)"
+                            aria-pressed="@(selected ? "true" : "false")" Click="@(() => SelectWindow(preset))" />
                 }
-            </div>
+            </InlineActions>
 
             @if (logSlice.Entries.Count == 0)
             {
-                <div class="rp-empty">
-                    <span class="fx-location__eyebrow">Logs</span>
-                    <h2>No entries in this window</h2>
-                    <p>Refresh the page after reproducing an issue, or widen the time range before downloading the log slice.</p>
-                </div>
+                <EmptyState Eyebrow="Logs" Title="No entries in this window"
+                                    Description="Refresh the page after reproducing an issue, or widen the time range before downloading the log slice." />
             }
             else
             {
-                <div class="log-list">
+                <Stack Gap="0.65rem" class="log-list">
                     @foreach (var entry in logSlice.Entries)
                     {
-                        <article class="log-entry">
-                            <div class="log-entry__meta">
-                                <span class="rp-state rp-state--@GetTone(entry.Level)">@entry.Level</span>
+                        <PanelCard>
+                            <InlineActions>
+                                <StatusBadge Tone="@GetTone(entry.Level)" Text="@entry.Level" />
                                 <strong>@entry.Category</strong>
                                 <span>@FormatTimestamp(entry.TimestampUtc)</span>
-                            </div>
+                            </InlineActions>
 
-                            <p class="log-entry__message">@entry.Message</p>
+                            <p class="break-words whitespace-pre-wrap">@entry.Message</p>
 
                             @if (!string.IsNullOrWhiteSpace(entry.Exception))
                             {
-                                <pre class="node-code-block log-entry__exception">@entry.Exception</pre>
+                                <pre class="node-code-block">@entry.Exception</pre>
                             }
-                        </article>
+                        </PanelCard>
                     }
-                </div>
+                </Stack>
             }
-        </section>
+        </Stack>
     </ChildContent>
 </PageScaffold>
 
@@ -118,7 +113,7 @@
     private static string GetTone(string level)
         => level switch
         {
-            "Critical" or "Error" => "error",
+            "Critical" or "Error" => "danger",
             "Warning" => "warning",
             _ => "info"
         };

@@ -23,7 +23,7 @@ Treats an explicitly supplied OutputDirectory as a root and creates a
 versioned, timestamped child below it.
 
 .EXAMPLE
-.\tools\deployment\nugets\Build-NuGets.ps1 -Version '0.1.15'
+.\tools\deployment\nugets\Build-NuGets.ps1 -Version '0.42.0'
 #>
 [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
 param(

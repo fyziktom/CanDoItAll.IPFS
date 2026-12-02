@@ -36,8 +36,8 @@
                                    AlignItems="AlignItems.Center"
                                    Gap="0.85rem"
                                    class="min-w-0">
-                                <NodeIcon Icon="@(PreviewSnapshot.IsDirectory ? "Folder" : "File")"
-                                          Class="@($"fx-preview__icon {(PreviewSnapshot.IsDirectory ? "fx-card__icon--folder" : "fx-card__icon--file")}")" />
+                                <Icon Name="@(PreviewSnapshot.IsDirectory ? "folder" : "description")"
+                                      Class="@($"fx-preview__icon {(PreviewSnapshot.IsDirectory ? "fx-card__icon--folder" : "fx-card__icon--file")}")" />
 
                                 <Stack Gap="0.25rem" class="min-w-0">
                                     <TextBlock TextStyle="@(TextStyle.Subtitle1)"

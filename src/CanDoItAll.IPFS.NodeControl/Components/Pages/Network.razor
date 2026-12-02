@@ -77,7 +77,7 @@
                           ColumnTemplateXl="minmax(0,1.25fr) minmax(24rem,0.75fr)">
                             <SectionCard Title="Swarm and bootstrap" Description="Peer connections, bootstrap management, and address filters.">
                                 <Stack Gap="1rem">
-                                    <div class="node-inline-fields">
+                                    <Grid ColumnTemplate="repeat(auto-fit, minmax(min(100%, 14rem), 1fr))">
                                         <FormField Text="Peer multiaddress">
                                             <TextInput Value="@connectAddress"
                                                      ValueChanged="HandleConnectAddressChanged"
@@ -98,9 +98,9 @@
                                                      Placeholder="/ip4/.../ipcidr/..."
                                                      Disabled="@isBusy" />
                                         </FormField>
-                                    </div>
+                                    </Grid>
 
-                                    <div class="node-inline-fields">
+                                    <Grid ColumnTemplate="repeat(auto-fit, minmax(min(100%, 14rem), 1fr))">
                                         <FormField Text="Known node host or API URL">
                                             <TextInput Value="@knownNodeHost"
                                                      ValueChanged="HandleKnownNodeHostChanged"
@@ -127,7 +127,7 @@
                                                      Step="1"
                                                      Disabled="@isBusy" />
                                         </FormField>
-                                    </div>
+                                    </Grid>
 
                                     <InlineActions>
                                         <Button Text="Connect" Click="ConnectAsync" Disabled="@isBusy" />
@@ -201,7 +201,7 @@
                                         }
                                         else
                                         {
-                                            <div class="node-list">
+                                            <Stack Gap="0.65rem" class="min-w-0 break-words">
                                                 @foreach (var peer in snapshot!.BootstrapPeers.Take(4))
                                                 {
                                                     <SelectionListItem Title="@Shorten(peer, 34)"
@@ -213,7 +213,7 @@
                                                         </Status>
                                                     </SelectionListItem>
                                                 }
-                                            </div>
+                                            </Stack>
                                         }
                                     </Stack>
                                 </SectionCard>
@@ -246,7 +246,7 @@
                           Icon="travel_explore">
                     <SectionCard Title="DHT lookups" Description="Find a peer or resolve providers for a CID.">
                         <div class="space-y-4">
-                            <div class="node-inline-fields">
+                            <Grid ColumnTemplate="repeat(auto-fit, minmax(min(100%, 14rem), 1fr))">
                                 <FormField Text="Peer ID">
                                     <TextInput Value="@dhtPeerId"
                                              ValueChanged="HandleDhtPeerIdChanged"
@@ -260,16 +260,16 @@
                                              Placeholder="bafy..."
                                              Disabled="@isBusy" />
                                 </FormField>
-                            </div>
+                            </Grid>
 
-                            <div class="node-action-row">
+                            <InlineActions>
                                 <Button Text="Find peer" Click="FindPeerAsync" Disabled="@isBusy" />
                                 <Button Text="Find providers"
                                         Tone="ButtonTone.Default"
                                         Variant="@(Variant.Outlined)"
                                         Click="FindProvidersAsync"
                                         Disabled="@isBusy" />
-                            </div>
+                            </InlineActions>
 
                             @if (dhtPeerResult is not null)
                             {
@@ -289,7 +289,7 @@
 
                             @if (providerResults.Count > 0)
                             {
-                                <div class="node-list">
+                                <Stack Gap="0.65rem" class="min-w-0 break-words">
                                     @foreach (var provider in providerResults)
                                     {
                                         <SelectionListItem Title="@Shorten(provider.Id, 20)"
@@ -301,7 +301,7 @@
                                             </Status>
                                         </SelectionListItem>
                                     }
-                                </div>
+                                </Stack>
                             }
                         </div>
                     </SectionCard>
@@ -312,7 +312,7 @@
                     <div class="space-y-4">
                         <SectionCard Title="PubSub publish and peers" Description="Inspect peers for a topic, publish a text message, and manage the live subscription.">
                             <div class="space-y-4">
-                                <div class="node-inline-fields">
+                                <Grid ColumnTemplate="repeat(auto-fit, minmax(min(100%, 14rem), 1fr))">
                                     <FormField Text="Topic">
                                         <TextInput Value="@pubSubTopic"
                                                  ValueChanged="HandlePubSubTopicChanged"
@@ -326,7 +326,7 @@
                                                  Placeholder="operators"
                                                  Disabled="@isBusy" />
                                     </FormField>
-                                </div>
+                                </Grid>
 
                                 <FormField Text="Message">
                                     <TextAreaInput Value="@pubSubMessage"
@@ -336,7 +336,7 @@
                                               Disabled="@isBusy" />
                                 </FormField>
 
-                                <div class="node-action-row">
+                                <InlineActions>
                                     <Button Text="List topic peers" Click="LoadPubSubPeersAsync" Disabled="@isBusy" />
                                     <Button Text="Publish message"
                                             Tone="ButtonTone.Default"
@@ -348,11 +348,11 @@
                                             Variant="@(Variant.Outlined)"
                                             Click="StartSubscriptionAsync"
                                             Disabled="@isBusy" />
-                                </div>
+                                </InlineActions>
 
                                 @if (pubSubPeers.Count > 0)
                                 {
-                                    <div class="node-list">
+                                    <Stack Gap="0.65rem" class="min-w-0 break-words">
                                         @foreach (var peer in pubSubPeers)
                                         {
                                             <SelectionListItem Title="@Shorten(peer.Id, 20)"
@@ -364,7 +364,7 @@
                                                 </Status>
                                             </SelectionListItem>
                                         }
-                                    </div>
+                                    </Stack>
                                 }
                             </div>
                         </SectionCard>
@@ -377,7 +377,7 @@
                             else
                             {
                                 <div class="max-h-[calc(100dvh-26rem)] overflow-y-auto pr-2">
-                                    <div class="node-list">
+                                    <Stack Gap="0.65rem" class="min-w-0 break-words">
                                         @foreach (var message in subscriptionMessages)
                                         {
                                             <SelectionListItem Title="@message.Topic"
@@ -389,7 +389,7 @@
                                                 </Status>
                                             </SelectionListItem>
                                         }
-                                    </div>
+                                    </Stack>
                                 </div>
                             }
                         </SectionCard>

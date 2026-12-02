@@ -1,84 +1,58 @@
 @using static CanDoItAll.IPFS.NodeControl.Components.Pages.PinRequestsComponents.PinRequestPresentation
 
-<article class="rp-card">
-    <div class="rp-card__badges">
-        <span class="rp-state rp-state--@GetStateTone(Request.State)">@Request.State</span>
-        <span class="rp-state rp-state--@GetSecurityTone(Request.SecurityDisposition)">@GetSecurityBadgeLabel(Request)</span>
-        <span class="rp-pill">@GetContentLabel(Request.Request.Content)</span>
-        <span class="rp-pill">@FormatSize(Request.Request.Content.Size)</span>
-    </div>
+<SectionCard Title="@Request.Request.Content.DisplayName" Description="@GetCardSummary(Request)">
+    <InlineActions>
+        <StatusBadge Tone="@GetStateTone(Request.State)" Text="@Request.State.ToString()" />
+        <StatusBadge Tone="@GetSecurityTone(Request.SecurityDisposition)" Text="@GetSecurityBadgeLabel(Request)" />
+        <Pill Tone="PillTone.Label" Text="@GetContentLabel(Request.Request.Content)" />
+        <Pill Tone="PillTone.Label" Text="@FormatSize(Request.Request.Content.Size)" />
+    </InlineActions>
 
-    <div class="rp-card__body">
-        <h2 title="@Request.Request.Content.DisplayName">@Request.Request.Content.DisplayName</h2>
-        <p class="rp-card__summary">@GetCardSummary(Request)</p>
+    <Stack Gap="0.5rem">
+        <Stack Gap="0.25rem">
+            <TextBlock TextStyle="TextStyle.Caption" Value="From" />
+            <strong title="@GetPrimarySenderAddress(Request)">@GetSenderOrigin(Request)</strong>
+        </Stack>
 
-        <div class="rp-card__meta">
-            <div class="rp-card__meta-row">
-                <span class="rp-card__label">From</span>
-                <strong title="@GetPrimarySenderAddress(Request)">@GetSenderOrigin(Request)</strong>
-            </div>
+        <Stack Gap="0.25rem">
+            <TextBlock TextStyle="TextStyle.Caption" Value="Sender" />
+            <InlineActions>
+                <code title="@Request.Request.Sender.PeerId">@FormatCompactId(Request.Request.Sender.PeerId)</code>
+                <Button Text="Copy" Size="ButtonSize.Small" Variant="Variant.Text"
+                        Click='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(Request.Request.Sender.PeerId, "Sender ID")))' />
+            </InlineActions>
+        </Stack>
 
-            <div class="rp-copy-stack">
-                <span class="rp-card__label">Sender</span>
-                <div class="rp-copy-line">
-                    <code title="@Request.Request.Sender.PeerId">@FormatCompactId(Request.Request.Sender.PeerId)</code>
-                    <button type="button"
-                            class="rp-copy-button"
-                            @onclick='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(Request.Request.Sender.PeerId, "Sender ID")))'>
-                        Copy
-                    </button>
-                </div>
-            </div>
+        <Stack Gap="0.25rem">
+            <TextBlock TextStyle="TextStyle.Caption" Value="CID" />
+            <InlineActions>
+                <code title="@Request.Request.Content.Cid">@FormatCompactId(Request.Request.Content.Cid)</code>
+                <Button Text="Copy" Size="ButtonSize.Small" Variant="Variant.Text"
+                        Click='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(Request.Request.Content.Cid, "CID")))' />
+                <Button Text="Copy address" Size="ButtonSize.Small" Variant="Variant.Text"
+                        Click='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(BuildIpfsAddress(Request.Request.Content.Cid), "IPFS address")))' />
+            </InlineActions>
+        </Stack>
+    </Stack>
 
-            <div class="rp-copy-stack">
-                <span class="rp-card__label">CID</span>
-                <div class="rp-copy-line">
-                    <code title="@Request.Request.Content.Cid">@FormatCompactId(Request.Request.Content.Cid)</code>
-                    <button type="button"
-                            class="rp-copy-button"
-                            @onclick='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(Request.Request.Content.Cid, "CID")))'>
-                        Copy
-                    </button>
-                    <button type="button"
-                            class="rp-copy-button"
-                            @onclick='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(BuildIpfsAddress(Request.Request.Content.Cid), "IPFS address")))'>
-                        Copy address
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
+    <Stack Gap="0.5rem">
+        <span class="text-sm">@GetTimelineLabel(Request)</span>
 
-    <div class="rp-card__footer">
-        <span class="rp-card__timestamp">@GetTimelineLabel(Request)</span>
-
-        <div class="rp-card__actions">
-            <button type="button"
-                    class="fx-panel-button"
-                    @onclick="@(() => OnOpenDetails.InvokeAsync(Request.Request.RequestId))"
-                    disabled="@IsBusy">
-                Details
-            </button>
+        <InlineActions>
+            <Button Text="Details" Tone="ButtonTone.Default" Variant="Variant.Outlined"
+                    Click="@(() => OnOpenDetails.InvokeAsync(Request.Request.RequestId))" Disabled="@IsBusy" />
 
             @if (Request.State == RemotePinRequestState.Pending)
             {
-                <button type="button"
-                        class="fx-panel-button fx-panel-link--accent"
-                        @onclick="@(() => OnAccept.InvokeAsync(Request.Request.RequestId))"
-                        disabled="@IsBusy">
-                    @(IsBusy ? "Accepting..." : "Accept")
-                </button>
+                <Button Text="@(IsBusy ? "Accepting..." : "Accept")"
+                        Click="@(() => OnAccept.InvokeAsync(Request.Request.RequestId))" Disabled="@IsBusy" />
 
-                <button type="button"
-                        class="fx-panel-button"
-                        @onclick="@(() => OnReject.InvokeAsync(Request.Request.RequestId))"
-                        disabled="@IsBusy">
-                    @(IsBusy ? "Rejecting..." : "Reject")
-                </button>
+                <Button Text="@(IsBusy ? "Rejecting..." : "Reject")" Tone="ButtonTone.Default" Variant="Variant.Outlined"
+                        Click="@(() => OnReject.InvokeAsync(Request.Request.RequestId))" Disabled="@IsBusy" />
             }
-        </div>
-    </div>
-</article>
+        </InlineActions>
+    </Stack>
+</SectionCard>
 
 @code {
     [Parameter] public EventCallback<string> OnAccept { get; set; }

@@ -9,13 +9,14 @@ handle `fyziktom`. Wait for approval before preparing or opening a pull request.
 ## Development Setup
 
 1. Install the SDK pinned by `global.json`.
-2. Restore packages from nuget.org with the repository `NuGet.config`.
+2. Initialize the pinned Components submodule and restore with the repository `NuGet.config`.
 3. Install Docker Desktop or a compatible Docker Engine when changing container assets.
 4. Run commands from the repository root.
 
 ## Validation
 
 ```powershell
+git submodule update --init vendor/CanDoItAll.Components
 dotnet restore .\CanDoItAll.IPFS.slnx --configfile .\NuGet.config
 dotnet build .\CanDoItAll.IPFS.slnx --configuration Release --no-restore
 dotnet test .\CanDoItAll.IPFS.slnx --configuration Release --no-build
@@ -33,8 +34,8 @@ when the change affects those surfaces. Record commands and results in the pull 
   `CanDoItAll.IPFS.Engine`.
 - Keep NodeControl abstractions UI-neutral and do not make public packages depend on the
   NodeControl application.
-- Use released NuGet packages for cross-repository dependencies; do not add sibling
-  source paths to shipping projects.
+- Keep shipping packages independent of sibling source checkouts. NodeControl
+  builds its shared UI from the Components submodule pinned by this repository.
 - Keep generated output, package archives, local state, credentials, and container data
   out of Git.
 - Update documentation when public behavior, package metadata, or architecture contracts

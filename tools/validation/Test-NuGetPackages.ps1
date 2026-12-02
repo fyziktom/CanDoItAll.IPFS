@@ -194,6 +194,26 @@ foreach ($package in $packages) {
             )
         }
 
+        $assemblyPath = "lib/$expectedTargetFramework/$id.dll"
+        if ($null -eq $archive.GetEntry($assemblyPath)) {
+            throw "Package '$id' must contain '$assemblyPath'."
+        }
+
+        $familyDependencies = @(
+            $metadata.SelectNodes(".//*[local-name()='dependency']") |
+                Where-Object { $_.GetAttribute('id') -like 'CanDoItAll.*' }
+        )
+        if ($id -eq 'CanDoItAll.IPFS.Core') {
+            if ($familyDependencies.Count -ne 0) {
+                throw "Package '$id' must have no CanDoItAll package dependencies."
+            }
+        }
+        elseif ($familyDependencies.Count -ne 1 -or
+            $familyDependencies[0].GetAttribute('id') -ne 'CanDoItAll.IPFS.Core' -or
+            $familyDependencies[0].GetAttribute('version') -ne $version) {
+            throw "Package '$id' must depend on CanDoItAll.IPFS.Core at version '$version'."
+        }
+
         $authorsNode = $metadata.SelectSingleNode("*[local-name()='authors']")
         if ($null -eq $authorsNode -or $authorsNode.InnerText -ne $packageAuthors) {
             throw "Package '$id' authors must be '$packageAuthors'."
@@ -233,6 +253,15 @@ foreach ($package in $packages) {
             throw "Package '$id' repository metadata must identify '$repositoryUrl' as git."
         }
 
+        $projectFile = Join-Path $repositoryRoot "src/$id/$id.csproj"
+        [xml]$project = Get-Content -LiteralPath $projectFile -Raw
+        $description = $project.SelectSingleNode('/Project/PropertyGroup/Description')
+        $packagedDescription = $metadata.SelectSingleNode("*[local-name()='description']")
+        if ($null -eq $description -or [string]::IsNullOrWhiteSpace($description.InnerText) -or
+            $null -eq $packagedDescription -or $packagedDescription.InnerText -cne $description.InnerText) {
+            throw "Package '$id' must include its project description."
+        }
+
         $readmeNode = $metadata.SelectSingleNode("*[local-name()='readme']")
         if ($null -eq $readmeNode -or $readmeNode.InnerText -ne 'README.md') {
             throw "Package '$id' must declare README.md as its package readme."
@@ -258,6 +287,10 @@ foreach ($package in $packages) {
             throw "Package '$id' does not contain a package-root README.md."
         }
         $packageReadmeBytes = Get-ZipEntryBytes -Entry $readmeEntry
+        $readmePath = Join-Path $repositoryRoot "src/$id/README.md"
+        if ((Get-Sha256 -Bytes $packageReadmeBytes) -ne (Get-FileHash -LiteralPath $readmePath).Hash) {
+            throw "Package '$id' README differs from src/$id/README.md."
+        }
         $packageReadmeText = [System.Text.Encoding]::UTF8.GetString($packageReadmeBytes)
         if (
             $packageReadmeText -notmatch [regex]::Escape($upstreamRepositoryUrl) -or
@@ -303,6 +336,17 @@ foreach ($package in $packages) {
         $packageIconBytes = Get-ZipEntryBytes -Entry $iconEntries[0]
         if ((Get-Sha256 -Bytes $packageIconBytes) -ne $repositoryIconHash) {
             throw "Package '$id' does not contain the approved repository package icon."
+        }
+
+        $symbolsPath = Join-Path $packagePath "$id.$version.snupkg"
+        $symbols = [System.IO.Compression.ZipFile]::OpenRead($symbolsPath)
+        try {
+            if ($null -eq $symbols.GetEntry("lib/$expectedTargetFramework/$id.pdb")) {
+                throw "Symbols for '$id' must contain its portable PDB."
+            }
+        }
+        finally {
+            $symbols.Dispose()
         }
 
         $results.Add([pscustomobject]@{

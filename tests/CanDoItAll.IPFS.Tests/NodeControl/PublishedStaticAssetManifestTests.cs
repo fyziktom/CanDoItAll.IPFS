@@ -22,8 +22,8 @@ public sealed class PublishedStaticAssetManifestTests
             WriteAsset(publishRoot, "wwwroot/app.css", "body{background:#123456;}");
             WriteAsset(publishRoot, "wwwroot/favicon.svg", "<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>");
             WriteAsset(publishRoot, "wwwroot/js/filesExplorer.js", "console.log('files');");
-            WriteAsset(publishRoot, "wwwroot/vendor/material-symbols/material-symbols-rounded.css", ".material-symbols-rounded{font-family:'Material Symbols Rounded';}");
-            WriteAsset(publishRoot, "wwwroot/vendor/material-symbols/material-symbols-rounded.woff2", "font-binary-placeholder");
+            WriteAsset(publishRoot, "wwwroot/_content/CanDoItAll.Components.BaseLib/css/material-symbols.css", ".material-symbols-rounded{font-family:'Material Symbols Rounded';}");
+            WriteAsset(publishRoot, "wwwroot/_content/CanDoItAll.Components.BaseLib/fonts/material-symbols/material-symbols-rounded.woff2", "font-binary-placeholder");
             WriteAsset(publishRoot, "wwwroot/_content/CanDoItAll.Components.BaseLib/css/output.css", ".shell{display:grid;}");
             WriteAsset(publishRoot, "wwwroot/_framework/blazor.server.js", "console.log('framework');");
             WriteManifest(
@@ -31,8 +31,8 @@ public sealed class PublishedStaticAssetManifestTests
                 Endpoint("app.css", "app.css", ContentType("text/css")),
                 Endpoint("favicon.svg", "favicon.svg", ContentType("image/svg+xml")),
                 Endpoint("js/filesExplorer.js", "js/filesExplorer.js", ContentType("text/javascript")),
-                Endpoint("vendor/material-symbols/material-symbols-rounded.css", "vendor/material-symbols/material-symbols-rounded.css", ContentType("text/css")),
-                Endpoint("vendor/material-symbols/material-symbols-rounded.woff2", "vendor/material-symbols/material-symbols-rounded.woff2", ContentType("font/woff2")),
+                Endpoint("_content/CanDoItAll.Components.BaseLib/css/material-symbols.css", "_content/CanDoItAll.Components.BaseLib/css/material-symbols.css", ContentType("text/css")),
+                Endpoint("_content/CanDoItAll.Components.BaseLib/fonts/material-symbols/material-symbols-rounded.woff2", "_content/CanDoItAll.Components.BaseLib/fonts/material-symbols/material-symbols-rounded.woff2", ContentType("font/woff2")),
                 Endpoint("_content/CanDoItAll.Components.BaseLib/css/output.css", "_content/CanDoItAll.Components.BaseLib/css/output.css", ContentType("text/css")),
                 Endpoint("_framework/blazor.server.js", "_framework/blazor.server.js", ContentType("text/javascript")));
 
@@ -44,12 +44,12 @@ public sealed class PublishedStaticAssetManifestTests
             await AssertServedAssetAsync(manifest, "/js/filesExplorer.js", "text/javascript", "console.log('files');").ConfigureAwait(false);
             await AssertServedAssetAsync(
                 manifest,
-                "/vendor/material-symbols/material-symbols-rounded.css",
+                "/_content/CanDoItAll.Components.BaseLib/css/material-symbols.css",
                 "text/css",
                 ".material-symbols-rounded{font-family:'Material Symbols Rounded';}").ConfigureAwait(false);
             await AssertServedAssetAsync(
                 manifest,
-                "/vendor/material-symbols/material-symbols-rounded.woff2",
+                "/_content/CanDoItAll.Components.BaseLib/fonts/material-symbols/material-symbols-rounded.woff2",
                 "font/woff2",
                 "font-binary-placeholder").ConfigureAwait(false);
             await AssertServedAssetAsync(

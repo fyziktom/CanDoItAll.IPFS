@@ -7,170 +7,95 @@
         Size="@(ModalSize.Wide)"
         OnClose="OnClose">
     <HeaderActions>
-        <span class="rp-state rp-state--@GetStateTone(Request.State)">@Request.State</span>
+        <StatusBadge Tone="@GetStateTone(Request.State)" Text="@Request.State.ToString()" />
     </HeaderActions>
 
     <ChildContent>
         @if (!string.IsNullOrWhiteSpace(GetSecurityCalloutMessage(Request)))
         {
-            <div class="rps-callout rps-callout--@GetSecurityTone(Request.SecurityDisposition)">
+            <Alert AlertStyle="@GetSecurityStyle(Request.SecurityDisposition)">
                 <strong>@GetSecurityHeading(Request)</strong>
                 <p>@GetSecurityCalloutMessage(Request)</p>
-            </div>
+            </Alert>
         }
 
         @if (!string.IsNullOrWhiteSpace(Request.ResponseMessage))
         {
-            <div class="rps-callout rps-callout--@GetStateTone(Request.State)">
+            <Alert AlertStyle="@GetStateStyle(Request.State)">
                 <strong>@GetResultHeading(Request.State)</strong>
                 <p>@Request.ResponseMessage</p>
-            </div>
+            </Alert>
         }
 
-        <div class="rp-details-layout">
-            <section class="rp-details-panel">
-                <div class="rp-details-panel__header">
-                    <span class="fx-location__eyebrow">Content</span>
-                    <h3>Content</h3>
-                </div>
+        <Grid ColumnsLg="2" AlignItems="AlignItems.Start">
+            <SectionCard Title="Content">
+                <Grid ColumnTemplate="repeat(auto-fit, minmax(min(100%, 10rem), 1fr))">
+                    <SummaryTile Compact="true" Label="Type" Value="@GetContentLabel(Request.Request.Content)" />
+                    <SummaryTile Compact="true" Label="Size" Value="@FormatSize(Request.Request.Content.Size)" />
+                    <SummaryTile Compact="true" Label="Direct items" Value="@Request.Request.Content.ChildCount.ToString()" />
+                    <SummaryTile Compact="true" Label="Requested path" Value="@Request.Request.Content.RequestedPath" />
+                </Grid>
 
-                <div class="rp-details__facts">
-                    <div class="fx-fact">
-                        <span>Type</span>
-                        <strong>@GetContentLabel(Request.Request.Content)</strong>
-                    </div>
-
-                    <div class="fx-fact">
-                        <span>Size</span>
-                        <strong>@FormatSize(Request.Request.Content.Size)</strong>
-                    </div>
-
-                    <div class="fx-fact">
-                        <span>Direct items</span>
-                        <strong>@Request.Request.Content.ChildCount</strong>
-                    </div>
-
-                    <div class="fx-fact">
-                        <span>Requested path</span>
-                        <strong>@Request.Request.Content.RequestedPath</strong>
-                    </div>
-                </div>
-
-                <div class="rp-copy-stack">
-                    <span class="fx-field-label">CID</span>
-                    <div class="rp-copy-line">
+                <Stack Gap="0.25rem">
+                    <TextBlock TextStyle="TextStyle.Caption" Value="CID" />
+                    <InlineActions>
                         <code title="@Request.Request.Content.Cid">@FormatCompactId(Request.Request.Content.Cid)</code>
-                        <button type="button"
-                                class="rp-copy-button"
-                                @onclick='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(Request.Request.Content.Cid, "CID")))'>
-                            Copy
-                        </button>
-                    </div>
-                </div>
+                        <Button Text="Copy" Size="ButtonSize.Small" Variant="Variant.Text"
+                                Click='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(Request.Request.Content.Cid, "CID")))' />
+                    </InlineActions>
+                </Stack>
 
-                <div class="rp-copy-stack">
-                    <span class="fx-field-label">IPFS address</span>
-                    <div class="rp-copy-line">
+                <Stack Gap="0.25rem">
+                    <TextBlock TextStyle="TextStyle.Caption" Value="IPFS address" />
+                    <InlineActions>
                         <code title="@BuildIpfsAddress(Request.Request.Content.Cid)">@BuildIpfsAddress(Request.Request.Content.Cid)</code>
-                        <button type="button"
-                                class="rp-copy-button"
-                                @onclick='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(BuildIpfsAddress(Request.Request.Content.Cid), "IPFS address")))'>
-                            Copy
-                        </button>
-                    </div>
-                </div>
-            </section>
+                        <Button Text="Copy" Size="ButtonSize.Small" Variant="Variant.Text"
+                                Click='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(BuildIpfsAddress(Request.Request.Content.Cid), "IPFS address")))' />
+                    </InlineActions>
+                </Stack>
+            </SectionCard>
 
-            <section class="rp-details-panel">
-                <div class="rp-details-panel__header">
-                    <span class="fx-location__eyebrow">Sender</span>
-                    <h3>Sender</h3>
-                </div>
+            <SectionCard Title="Sender">
+                <Grid ColumnTemplate="repeat(auto-fit, minmax(min(100%, 10rem), 1fr))">
+                    <SummaryTile Compact="true" Label="Origin" Value="@GetSenderOrigin(Request)" />
+                    <SummaryTile Compact="true" Label="Requested" Value="@FormatTimestamp(Request.Request.RequestedAtUtc)" />
+                    <SummaryTile Compact="true" Label="Received" Value="@FormatTimestamp(Request.ReceivedAtUtc)" />
+                    <SummaryTile Compact="true" Label="Updated" Value="@(Request.RespondedAtUtc.HasValue ? FormatTimestamp(Request.RespondedAtUtc.Value) : "Waiting")" />
+                    <SummaryTile Compact="true" Label="Envelope" Value="@GetEnvelopeLabel(Request.Request)" />
+                    <SummaryTile Compact="true" Label="Trust" Value="@GetSecurityLabel(Request)" />
+                </Grid>
 
-                <div class="rp-details__facts">
-                    <div class="fx-fact">
-                        <span>Origin</span>
-                        <strong>@GetSenderOrigin(Request)</strong>
-                    </div>
-
-                    <div class="fx-fact">
-                        <span>Requested</span>
-                        <strong>@FormatTimestamp(Request.Request.RequestedAtUtc)</strong>
-                    </div>
-
-                    <div class="fx-fact">
-                        <span>Received</span>
-                        <strong>@FormatTimestamp(Request.ReceivedAtUtc)</strong>
-                    </div>
-
-                    <div class="fx-fact">
-                        <span>Updated</span>
-                        <strong>@(Request.RespondedAtUtc.HasValue ? FormatTimestamp(Request.RespondedAtUtc.Value) : "Waiting")</strong>
-                    </div>
-
-                    <div class="fx-fact">
-                        <span>Envelope</span>
-                        <strong>@GetEnvelopeLabel(Request.Request)</strong>
-                    </div>
-
-                    <div class="fx-fact">
-                        <span>Trust</span>
-                        <strong>@GetSecurityLabel(Request)</strong>
-                    </div>
-                </div>
-
-                <div class="rp-copy-stack">
-                    <span class="fx-field-label">Sender ID</span>
-                    <div class="rp-copy-line">
+                <Stack Gap="0.25rem">
+                    <TextBlock TextStyle="TextStyle.Caption" Value="Sender ID" />
+                    <InlineActions>
                         <code title="@Request.Request.Sender.PeerId">@FormatCompactId(Request.Request.Sender.PeerId)</code>
-                        <button type="button"
-                                class="rp-copy-button"
-                                @onclick='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(Request.Request.Sender.PeerId, "Sender ID")))'>
-                            Copy
-                        </button>
-                    </div>
-                </div>
+                        <Button Text="Copy" Size="ButtonSize.Small" Variant="Variant.Text"
+                                Click='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(Request.Request.Sender.PeerId, "Sender ID")))' />
+                    </InlineActions>
+                </Stack>
 
-                <div class="rp-copy-stack">
-                    <span class="fx-field-label">Primary address</span>
-                    <div class="rp-copy-line">
+                <Stack Gap="0.25rem">
+                    <TextBlock TextStyle="TextStyle.Caption" Value="Primary address" />
+                    <InlineActions>
                         <code title="@GetPrimarySenderAddress(Request)">@GetPrimarySenderAddress(Request)</code>
-                        <button type="button"
-                                class="rp-copy-button"
-                                @onclick='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(GetPrimarySenderAddress(Request), "Sender address")))'>
-                            Copy
-                        </button>
-                    </div>
-                </div>
+                        <Button Text="Copy" Size="ButtonSize.Small" Variant="Variant.Text"
+                                Click='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(GetPrimarySenderAddress(Request), "Sender address")))' />
+                    </InlineActions>
+                </Stack>
 
-                <div class="rp-details__facts">
-                    <div class="fx-fact">
-                        <span>Control app</span>
-                        <strong>@Request.Request.Sender.ControlAppUrl</strong>
-                    </div>
+                <Grid ColumnTemplate="repeat(auto-fit, minmax(min(100%, 10rem), 1fr))">
+                    <SummaryTile Compact="true" Label="Control app" Value="@Request.Request.Sender.ControlAppUrl" />
+                    <SummaryTile Compact="true" Label="Sender node API" Value="@Request.Request.Sender.NodeBaseUrl" />
+                    <SummaryTile Compact="true" Label="Key ID" Value="@(string.IsNullOrWhiteSpace(Request.Request.KeyId) ? "Compatibility" : Request.Request.KeyId)" />
+                    <SummaryTile Compact="true" Label="Expires" Value="@(Request.Request.ExpiresAtUtc.HasValue ? FormatTimestamp(Request.Request.ExpiresAtUtc.Value) : "No expiry")" />
+                </Grid>
+            </SectionCard>
+        </Grid>
 
-                    <div class="fx-fact">
-                        <span>Sender node API</span>
-                        <strong>@Request.Request.Sender.NodeBaseUrl</strong>
-                    </div>
-
-                    <div class="fx-fact">
-                        <span>Key ID</span>
-                        <strong>@(string.IsNullOrWhiteSpace(Request.Request.KeyId) ? "Compatibility" : Request.Request.KeyId)</strong>
-                    </div>
-
-                    <div class="fx-fact">
-                        <span>Expires</span>
-                        <strong>@(Request.Request.ExpiresAtUtc.HasValue ? FormatTimestamp(Request.Request.ExpiresAtUtc.Value) : "No expiry")</strong>
-                    </div>
-                </div>
-            </section>
-        </div>
-
-        <div class="rp-details__note">
-            <span class="fx-field-label">Note</span>
+        <Stack Gap="0.25rem">
+            <TextBlock TextStyle="TextStyle.Caption" Value="Note" />
             <p>@(string.IsNullOrWhiteSpace(Request.Request.Note) ? "No note supplied." : Request.Request.Note)</p>
-        </div>
+        </Stack>
     </ChildContent>
 
     <Footer>
@@ -178,8 +103,7 @@
         {
             <Stack Orientation="Orientation.Horizontal"
                    Wrap="FlexWrap.Wrap"
-                   Gap="0.65rem"
-                   class="rp-details__actions">
+                   Gap="0.65rem">
                 <Button Text="@(IsBusy ? "Accepting..." : "Accept")"
                         Click="@(() => OnAccept.InvokeAsync(Request.Request.RequestId))"
                         Disabled="@IsBusy" />
@@ -192,7 +116,7 @@
         }
         else
         {
-            <div class="rp-history">@GetHistoryMessage(Request)</div>
+            <div>@GetHistoryMessage(Request)</div>
         }
     </Footer>
 </Dialog>

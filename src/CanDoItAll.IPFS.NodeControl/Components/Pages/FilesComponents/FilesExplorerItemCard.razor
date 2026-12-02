@@ -1,6 +1,6 @@
 @namespace CanDoItAll.IPFS.NodeControl.Components.Pages.FilesComponents
 
-<ActionCard Active="@IsSelected" class="fx-item-card h-full">
+<ActionCard Active="@IsSelected" class="h-full">
     <Stack Gap="0.85rem" AlignItems="AlignItems.Stretch" class="h-full">
         <button type="button"
                 class="fx-card-button"
@@ -10,8 +10,8 @@
                 @oncontextmenu:preventDefault="true"
                 @oncontextmenu="OnOpenContextMenu">
             <Stack Gap="0.75rem" AlignItems="AlignItems.Center" class="w-full">
-                <NodeIcon Icon="@(Item.IsDirectory ? "Folder" : "File")"
-                          Class="@($"fx-card__icon {(Item.IsDirectory ? "fx-card__icon--folder" : "fx-card__icon--file")}")" />
+                <Icon Name="@(Item.IsDirectory ? "folder" : "description")"
+                      Class="@($"fx-card__icon {(Item.IsDirectory ? "fx-card__icon--folder" : "fx-card__icon--file")}")" />
 
                 <Stack Gap="0.25rem" AlignItems="AlignItems.Center" class="w-full">
                     <TextBlock TextStyle="@(TextStyle.Subtitle2)"
