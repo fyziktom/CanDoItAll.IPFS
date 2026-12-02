@@ -28,68 +28,49 @@
         }
 
         <Grid ColumnsLg="2" AlignItems="AlignItems.Start">
-            <SectionCard Title="Content">
-                <Grid ColumnTemplate="repeat(auto-fit, minmax(min(100%, 10rem), 1fr))">
-                    <SummaryTile Compact="true" Label="Type" Value="@GetContentLabel(Request.Request.Content)" />
-                    <SummaryTile Compact="true" Label="Size" Value="@FormatSize(Request.Request.Content.Size)" />
-                    <SummaryTile Compact="true" Label="Direct items" Value="@Request.Request.Content.ChildCount.ToString()" />
-                    <SummaryTile Compact="true" Label="Requested path" Value="@Request.Request.Content.RequestedPath" />
-                </Grid>
+            <ActionReviewPanel Title="Content" Eyebrow="" Icon="description" Items="@ContentFacts">
+                <Stack Gap="0.65rem">
+                    <Stack Gap="0.25rem">
+                        <TextBlock TextStyle="TextStyle.Caption" Value="CID" />
+                        <InlineActions>
+                            <code class="min-w-0 max-w-full break-all whitespace-normal" title="@Request.Request.Content.Cid">@FormatCompactId(Request.Request.Content.Cid)</code>
+                            <Button Text="Copy" Size="ButtonSize.Small" Variant="Variant.Text"
+                                    Click='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(Request.Request.Content.Cid, "CID")))' />
+                        </InlineActions>
+                    </Stack>
 
-                <Stack Gap="0.25rem">
-                    <TextBlock TextStyle="TextStyle.Caption" Value="CID" />
-                    <InlineActions>
-                        <code title="@Request.Request.Content.Cid">@FormatCompactId(Request.Request.Content.Cid)</code>
-                        <Button Text="Copy" Size="ButtonSize.Small" Variant="Variant.Text"
-                                Click='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(Request.Request.Content.Cid, "CID")))' />
-                    </InlineActions>
+                    <Stack Gap="0.25rem">
+                        <TextBlock TextStyle="TextStyle.Caption" Value="IPFS address" />
+                        <InlineActions>
+                            <code class="min-w-0 max-w-full break-all whitespace-normal" title="@BuildIpfsAddress(Request.Request.Content.Cid)">@BuildIpfsAddress(Request.Request.Content.Cid)</code>
+                            <Button Text="Copy" Size="ButtonSize.Small" Variant="Variant.Text"
+                                    Click='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(BuildIpfsAddress(Request.Request.Content.Cid), "IPFS address")))' />
+                        </InlineActions>
+                    </Stack>
                 </Stack>
+            </ActionReviewPanel>
 
-                <Stack Gap="0.25rem">
-                    <TextBlock TextStyle="TextStyle.Caption" Value="IPFS address" />
-                    <InlineActions>
-                        <code title="@BuildIpfsAddress(Request.Request.Content.Cid)">@BuildIpfsAddress(Request.Request.Content.Cid)</code>
-                        <Button Text="Copy" Size="ButtonSize.Small" Variant="Variant.Text"
-                                Click='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(BuildIpfsAddress(Request.Request.Content.Cid), "IPFS address")))' />
-                    </InlineActions>
+            <ActionReviewPanel Title="Sender" Eyebrow="" Icon="hub" Items="@SenderFacts">
+                <Stack Gap="0.65rem">
+                    <Stack Gap="0.25rem">
+                        <TextBlock TextStyle="TextStyle.Caption" Value="Sender ID" />
+                        <InlineActions>
+                            <code class="min-w-0 max-w-full break-all whitespace-normal" title="@Request.Request.Sender.PeerId">@FormatCompactId(Request.Request.Sender.PeerId)</code>
+                            <Button Text="Copy" Size="ButtonSize.Small" Variant="Variant.Text"
+                                    Click='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(Request.Request.Sender.PeerId, "Sender ID")))' />
+                        </InlineActions>
+                    </Stack>
+
+                    <Stack Gap="0.25rem">
+                        <TextBlock TextStyle="TextStyle.Caption" Value="Primary address" />
+                        <InlineActions>
+                            <code class="min-w-0 max-w-full break-all whitespace-normal" title="@GetPrimarySenderAddress(Request)">@GetPrimarySenderAddress(Request)</code>
+                            <Button Text="Copy" Size="ButtonSize.Small" Variant="Variant.Text"
+                                    Click='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(GetPrimarySenderAddress(Request), "Sender address")))' />
+                        </InlineActions>
+                    </Stack>
                 </Stack>
-            </SectionCard>
-
-            <SectionCard Title="Sender">
-                <Grid ColumnTemplate="repeat(auto-fit, minmax(min(100%, 10rem), 1fr))">
-                    <SummaryTile Compact="true" Label="Origin" Value="@GetSenderOrigin(Request)" />
-                    <SummaryTile Compact="true" Label="Requested" Value="@FormatTimestamp(Request.Request.RequestedAtUtc)" />
-                    <SummaryTile Compact="true" Label="Received" Value="@FormatTimestamp(Request.ReceivedAtUtc)" />
-                    <SummaryTile Compact="true" Label="Updated" Value="@(Request.RespondedAtUtc.HasValue ? FormatTimestamp(Request.RespondedAtUtc.Value) : "Waiting")" />
-                    <SummaryTile Compact="true" Label="Envelope" Value="@GetEnvelopeLabel(Request.Request)" />
-                    <SummaryTile Compact="true" Label="Trust" Value="@GetSecurityLabel(Request)" />
-                </Grid>
-
-                <Stack Gap="0.25rem">
-                    <TextBlock TextStyle="TextStyle.Caption" Value="Sender ID" />
-                    <InlineActions>
-                        <code title="@Request.Request.Sender.PeerId">@FormatCompactId(Request.Request.Sender.PeerId)</code>
-                        <Button Text="Copy" Size="ButtonSize.Small" Variant="Variant.Text"
-                                Click='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(Request.Request.Sender.PeerId, "Sender ID")))' />
-                    </InlineActions>
-                </Stack>
-
-                <Stack Gap="0.25rem">
-                    <TextBlock TextStyle="TextStyle.Caption" Value="Primary address" />
-                    <InlineActions>
-                        <code title="@GetPrimarySenderAddress(Request)">@GetPrimarySenderAddress(Request)</code>
-                        <Button Text="Copy" Size="ButtonSize.Small" Variant="Variant.Text"
-                                Click='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(GetPrimarySenderAddress(Request), "Sender address")))' />
-                    </InlineActions>
-                </Stack>
-
-                <Grid ColumnTemplate="repeat(auto-fit, minmax(min(100%, 10rem), 1fr))">
-                    <SummaryTile Compact="true" Label="Control app" Value="@Request.Request.Sender.ControlAppUrl" />
-                    <SummaryTile Compact="true" Label="Sender node API" Value="@Request.Request.Sender.NodeBaseUrl" />
-                    <SummaryTile Compact="true" Label="Key ID" Value="@(string.IsNullOrWhiteSpace(Request.Request.KeyId) ? "Compatibility" : Request.Request.KeyId)" />
-                    <SummaryTile Compact="true" Label="Expires" Value="@(Request.Request.ExpiresAtUtc.HasValue ? FormatTimestamp(Request.Request.ExpiresAtUtc.Value) : "No expiry")" />
-                </Grid>
-            </SectionCard>
+            </ActionReviewPanel>
         </Grid>
 
         <Stack Gap="0.25rem">
@@ -122,6 +103,26 @@
 </Dialog>
 
 @code {
+    private IReadOnlyList<ActionReviewFact> ContentFacts => [
+        new("Type", GetContentLabel(Request.Request.Content)),
+        new("Size", FormatSize(Request.Request.Content.Size)),
+        new("Direct items", Request.Request.Content.ChildCount.ToString()),
+        new("Requested path", Request.Request.Content.RequestedPath)
+    ];
+
+    private IReadOnlyList<ActionReviewFact> SenderFacts => [
+        new("Origin", GetSenderOrigin(Request)),
+        new("Requested", FormatTimestamp(Request.Request.RequestedAtUtc)),
+        new("Received", FormatTimestamp(Request.ReceivedAtUtc)),
+        new("Updated", Request.RespondedAtUtc.HasValue ? FormatTimestamp(Request.RespondedAtUtc.Value) : "Waiting"),
+        new("Envelope", GetEnvelopeLabel(Request.Request)),
+        new("Trust", GetSecurityLabel(Request)),
+        new("Control app", Request.Request.Sender.ControlAppUrl),
+        new("Sender node API", Request.Request.Sender.NodeBaseUrl),
+        new("Key ID", string.IsNullOrWhiteSpace(Request.Request.KeyId) ? "Compatibility" : Request.Request.KeyId),
+        new("Expires", Request.Request.ExpiresAtUtc.HasValue ? FormatTimestamp(Request.Request.ExpiresAtUtc.Value) : "No expiry")
+    ];
+
     [Parameter] public EventCallback<string> OnAccept { get; set; }
 
     [Parameter] public EventCallback OnClose { get; set; }

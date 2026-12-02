@@ -17,7 +17,7 @@
         <Stack Gap="0.25rem">
             <TextBlock TextStyle="TextStyle.Caption" Value="Sender" />
             <InlineActions>
-                <code title="@Request.Request.Sender.PeerId">@FormatCompactId(Request.Request.Sender.PeerId)</code>
+                <code class="min-w-0 max-w-full break-all whitespace-normal" title="@Request.Request.Sender.PeerId">@FormatCompactId(Request.Request.Sender.PeerId)</code>
                 <Button Text="Copy" Size="ButtonSize.Small" Variant="Variant.Text"
                         Click='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(Request.Request.Sender.PeerId, "Sender ID")))' />
             </InlineActions>
@@ -26,7 +26,7 @@
         <Stack Gap="0.25rem">
             <TextBlock TextStyle="TextStyle.Caption" Value="CID" />
             <InlineActions>
-                <code title="@Request.Request.Content.Cid">@FormatCompactId(Request.Request.Content.Cid)</code>
+                <code class="min-w-0 max-w-full break-all whitespace-normal" title="@Request.Request.Content.Cid">@FormatCompactId(Request.Request.Content.Cid)</code>
                 <Button Text="Copy" Size="ButtonSize.Small" Variant="Variant.Text"
                         Click='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(Request.Request.Content.Cid, "CID")))' />
                 <Button Text="Copy address" Size="ButtonSize.Small" Variant="Variant.Text"
