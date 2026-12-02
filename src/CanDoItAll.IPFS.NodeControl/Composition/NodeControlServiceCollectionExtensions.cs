@@ -307,7 +307,8 @@ public static class NodeControlServiceCollectionExtensions
                 {
                     options.Retry.DisableForUnsafeHttpMethods();
                 }
-            });
+            })
+            .SelectPipelineByAuthority();
 
         return builder;
     }
