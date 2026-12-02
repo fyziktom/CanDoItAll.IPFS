@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using CanDoItAll.Components.BaseLib;
 using CanDoItAll.IPFS.NodeControl.Components.Pages.FilesComponents;
 using CanDoItAll.IPFS.NodeControl.Models;
@@ -25,10 +25,14 @@ public partial class RemotePinShareModal
     private string newTargetLabel = string.Empty;
     private string newTargetUrl = string.Empty;
     private string noteText = string.Empty;
-    private string resultTone = "info";
+    private string? resultRequestId;
+    private bool sentLive;
+    private bool addingReceiver;
     private bool hasLoadedKnownTargets;
     private bool isBusy;
-    private int shareStep = 1;
+    private enum ShareStep { Receiver, Review }
+
+    private ShareStep shareStep = ShareStep.Receiver;
     private RemotePinOutgoingSecuritySnapshot outgoingSecurity = new(
         CanCreateRequests: true,
         UsesCompatibilityMode: true,
@@ -50,11 +54,13 @@ public partial class RemotePinShareModal
         }
 
         currentTargetKey = targetKey;
-        shareStep = 1;
+        shareStep = ShareStep.Receiver;
         probeSnapshot = null;
         errorMessage = null;
         resultMessage = null;
-        resultTone = "info";
+        resultRequestId = null;
+        sentLive = false;
+        addingReceiver = false;
         noteText = string.Empty;
         outgoingSecurity = RemotePinShareService.DescribeOutgoingSecurity();
     }
@@ -76,39 +82,20 @@ public partial class RemotePinShareModal
         await InvokeAsync(StateHasChanged);
     }
 
-    private bool IsSelectedTarget(KnownRemotePinTarget target)
-        => string.Equals(target.Id, selectedTargetId, StringComparison.Ordinal);
-
-    private void SelectTarget(string targetId)
-    {
+    private void SelectTarget(string? targetId) {
         selectedTargetId = targetId;
         errorMessage = null;
     }
 
-    private Task HandleNewTargetLabelChanged(string? value)
-    {
-        newTargetLabel = value ?? string.Empty;
-        return Task.CompletedTask;
-    }
-
-    private Task HandleNewTargetUrlChanged(string? value)
-    {
-        newTargetUrl = value ?? string.Empty;
-        return Task.CompletedTask;
-    }
-
-    private Task HandleNoteTextChanged(string? value)
-    {
-        noteText = value ?? string.Empty;
-        return Task.CompletedTask;
-    }
-
     private async Task AddKnownTargetAsync()
     {
-        errorMessage = null;
+        if (isBusy) {
+            return;
+        }
 
-        try
-        {
+        errorMessage = null;
+        isBusy = true;
+        try {
             var normalizedUrl = RemotePinShareService.NormalizeControlAppUrl(newTargetUrl);
             var createdTarget = new KnownRemotePinTarget
             {
@@ -124,72 +111,66 @@ public partial class RemotePinShareModal
                 .ThenBy(target => target.ControlAppUrl, StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
+            await KnownRemotePinTargetBrowserStorage.SaveAsync(updatedTargets);
             knownTargets = updatedTargets;
             selectedTargetId = createdTarget.Id;
             newTargetLabel = string.Empty;
             newTargetUrl = string.Empty;
-            await KnownRemotePinTargetBrowserStorage.SaveAsync(knownTargets);
-        }
-        catch (Exception ex)
-        {
+            addingReceiver = false;
+        } catch (Exception ex) {
             errorMessage = ex.Message;
-        }
-    }
-
-    private async Task BeginProbeAsync()
-    {
-        if (SelectedTarget is null)
-        {
-            errorMessage = "Choose a receiver before probing.";
-            return;
-        }
-
-        shareStep = 2;
-        errorMessage = null;
-        resultMessage = null;
-        probeSnapshot = null;
-        isBusy = true;
-
-        try
-        {
-            var probe = await RemotePinShareService.ProbeAsync(SelectedTarget.ControlAppUrl, CancellationToken.None);
-            probeSnapshot = probe;
-            if (!probe.NodeHealthy)
-            {
-                await RememberProbeFailureAsync(SelectedTarget, probe.DiagnosticMessage ?? "The receiver node is not ready.");
-                errorMessage = probe.DiagnosticMessage ?? "The selected receiver did not report a healthy node.";
-                shareStep = 1;
-                return;
-            }
-
-            await RememberProbeSuccessAsync(SelectedTarget, probe);
-        }
-        catch (Exception ex)
-        {
-            await RememberProbeFailureAsync(SelectedTarget, ex.Message);
-            errorMessage = ex.Message;
-            shareStep = 1;
-        }
-        finally
-        {
+        } finally {
             isBusy = false;
         }
     }
 
-    private void BackToSelection()
-        => shareStep = 1;
+    private async Task BeginProbeAsync() {
+        if (isBusy || SelectedTarget is not { } target) {
+            return;
+        }
 
-    private void ContinueToCompose()
-        => shareStep = 3;
+        errorMessage = null;
+        probeSnapshot = null;
+        isBusy = true;
+        RemotePinReceiverProbeSnapshot? probe = null;
+        try {
+            probe = await RemotePinShareService.ProbeAsync(target.ControlAppUrl, CancellationToken.None);
+        } catch (Exception ex) {
+            errorMessage = ex.Message;
+        }
 
-    private void BackToProbe()
-        => shareStep = 2;
+        try {
+            if (probe is not { NodeHealthy: true }) {
+                errorMessage ??= probe?.DiagnosticMessage ?? "The receiver node is not ready.";
+                await RememberProbeFailureAsync(target, errorMessage);
+                return;
+            }
 
-    private async Task SendLiveRequestAsync()
-    {
-        if (TargetItem is null || SelectedTarget is null)
-        {
-            errorMessage = "A target item and receiver are required to send a request.";
+            await RememberProbeSuccessAsync(target, probe);
+            probeSnapshot = probe;
+            shareStep = ShareStep.Review;
+        } catch (Exception ex) {
+            errorMessage = $"{errorMessage} Could not save receiver history in this browser: {ex.Message}".TrimStart();
+        } finally {
+            isBusy = false;
+        }
+    }
+
+    private void PrepareOfflineExport() {
+        errorMessage = null;
+        probeSnapshot = null;
+        shareStep = ShareStep.Review;
+    }
+
+    private void BackToSelection() {
+        errorMessage = null;
+        probeSnapshot = null;
+        shareStep = ShareStep.Receiver;
+    }
+
+    private async Task SendLiveRequestAsync() {
+        if (isBusy || resultMessage is not null || TargetItem is null ||
+            SelectedTarget is not { } receiver || probeSnapshot is not { NodeHealthy: true }) {
             return;
         }
 
@@ -204,10 +185,11 @@ public partial class RemotePinShareModal
 
         try
         {
-            var envelope = await BuildEnvelopeAsync(TargetItem).ConfigureAwait(false);
-            var stored = await RemotePinShareService.SendAsync(SelectedTarget.ControlAppUrl, envelope, CancellationToken.None).ConfigureAwait(false);
-            resultTone = "success";
-            resultMessage = $"{GetEnvelopeModeLabel(envelope)} request {stored.Request.RequestId} is pending on {SelectedTarget.Label}. The receiver will see it in the pin-request inbox.";
+            var envelope = await BuildEnvelopeAsync(TargetItem);
+            var stored = await RemotePinShareService.SendAsync(receiver.ControlAppUrl, envelope, CancellationToken.None);
+            sentLive = true;
+            resultRequestId = stored.Request.RequestId;
+            resultMessage = $"{GetEnvelopeModeLabel(envelope)} request delivered to {receiver.Label} for review.";
 
             NotificationService.Notify(new NotificationMessage
             {
@@ -234,9 +216,7 @@ public partial class RemotePinShareModal
 
     private async Task ExportOfflineAsync()
     {
-        if (TargetItem is null)
-        {
-            errorMessage = "Choose a file or folder before exporting a request.";
+        if (isBusy || resultMessage is not null || TargetItem is null) {
             return;
         }
 
@@ -251,7 +231,7 @@ public partial class RemotePinShareModal
 
         try
         {
-            var envelope = await BuildEnvelopeAsync(TargetItem).ConfigureAwait(false);
+            var envelope = await BuildEnvelopeAsync(TargetItem);
             var fileName = BuildExportFileName(TargetItem);
             await JSRuntime.InvokeVoidAsync(
                 "filesExplorer.downloadTextFile",
@@ -259,8 +239,9 @@ public partial class RemotePinShareModal
                 RemotePinRequestContractSerializer.Serialize(envelope),
                 "application/json");
 
-            resultTone = "info";
-            resultMessage = $"Downloaded {fileName}. It contains a {GetEnvelopeModeLabel(envelope).ToLowerInvariant()} request that the receiver can import into the same inbox if live delivery is unavailable.";
+            sentLive = false;
+            resultRequestId = envelope.RequestId;
+            resultMessage = $"Downloaded {fileName}. The receiver can import it into the pin-request inbox.";
 
             NotificationService.Notify(new NotificationMessage
             {
@@ -285,18 +266,21 @@ public partial class RemotePinShareModal
         }
     }
 
-    private async Task CloseAsync()
-    {
+    private async Task CloseAsync() {
+        if (isBusy) {
+            return;
+        }
+
         errorMessage = null;
         resultMessage = null;
         probeSnapshot = null;
         noteText = string.Empty;
-        shareStep = 1;
+        shareStep = ShareStep.Receiver;
         await OnClosed.InvokeAsync();
     }
 
-    private async Task<RemotePinRequestEnvelope> BuildEnvelopeAsync(NodeExplorerItemSnapshot targetItem)
-        => await RemotePinShareService.CreateEnvelopeAsync(
+    private Task<RemotePinRequestEnvelope> BuildEnvelopeAsync(NodeExplorerItemSnapshot targetItem)
+        => RemotePinShareService.CreateEnvelopeAsync(
             new RemotePinContentSnapshot(
                 targetItem.Path,
                 targetItem.Target,
@@ -305,7 +289,7 @@ public partial class RemotePinShareModal
                 targetItem.Size,
                 targetItem.ChildCount),
             noteText,
-            CancellationToken.None).ConfigureAwait(false);
+            CancellationToken.None);
 
     private async Task RememberProbeSuccessAsync(KnownRemotePinTarget selectedTarget, RemotePinReceiverProbeSnapshot probe)
     {
@@ -332,22 +316,6 @@ public partial class RemotePinShareModal
         errorMessage = outgoingSecurity.Detail;
         return false;
     }
-
-    private string GetResultTitle()
-        => resultTone switch
-        {
-            "success" => "Live request delivered",
-            "error" => "Request failed",
-            _ => "Offline request ready"
-        };
-
-    private AlertStyle ResolveResultAlertStyle()
-        => resultTone switch
-        {
-            "success" => AlertStyle.Success,
-            "error" => AlertStyle.Danger,
-            _ => AlertStyle.Info
-        };
 
     private AlertStyle ResolveOutgoingSecurityAlertStyle()
         => outgoingSecurity.CanCreateRequests
@@ -385,16 +353,6 @@ public partial class RemotePinShareModal
         => envelope.Version >= RemotePinRequestSecurityService.SignedEnvelopeVersion
             ? "Signed"
             : "Compatibility";
-
-    private static string Shorten(string value, int limit)
-    {
-        if (string.IsNullOrWhiteSpace(value) || value.Length <= limit)
-        {
-            return value;
-        }
-
-        return $"{value[..(limit - 3)]}...";
-    }
 
     private static string FormatSize(long bytes)
     {

@@ -273,7 +273,7 @@
             await InvokeAsync(() =>
             {
                 pendingRequestCount = CountPendingRequests();
-                if (request.State == RemotePinRequestState.Pending)
+                if (request.State == RemotePinRequestState.Pending && !IsActive("/pin-requests"))
                 {
                     NotificationService.Notify(new NotificationMessage
                     {

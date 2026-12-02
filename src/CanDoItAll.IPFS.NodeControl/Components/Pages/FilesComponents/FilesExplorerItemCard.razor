@@ -32,20 +32,8 @@
             }
             else
             {
-                <Stack Orientation="Orientation.Horizontal"
-                       AlignItems="AlignItems.Center"
-                       JustifyContent="JustifyContent.SpaceBetween"
-                       Wrap="@(FlexWrap.Wrap)"
-                       Gap="0.5rem"
-                       class="w-full">
-                    <MonoText Text="@FilesUiText.Shorten(Item.Target, 16)" class="break-all" />
-                    <Button Text="Copy"
-                            Size="@(ButtonSize.Small)"
-                            Variant="@(Variant.Text)"
-                            Tone="ButtonTone.Default"
-                            Click="HandleCopyAsync"
-                            Disabled="@Disabled" />
-                </Stack>
+                <CopyableMonoValue Value="@Item.Target"
+                                   AriaLabel="Copy file CID" title="@Item.Target" data-testid="file-card-cid" />
             }
         </CardActions>
     </Stack>
@@ -73,9 +61,4 @@
     [Parameter]
     public EventCallback<MouseEventArgs> OnOpenContextMenu { get; set; }
 
-    [Parameter]
-    public EventCallback<string> OnCopyTarget { get; set; }
-
-    private Task HandleCopyAsync()
-        => OnCopyTarget.InvokeAsync(Item.Target);
 }

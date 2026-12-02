@@ -17,10 +17,6 @@
             <Stats>
                 @if (summary is not null)
                 {
-                    <CompactStat Label="peer"
-                                 Value="@Shorten(summary.PeerId, 18)"
-                                 TooltipText="@summary.PeerId"
-                                 Tone="info" />
                     <CompactStat Label="Active peers"
                                  Value="@summary.ConnectedPeerCount.ToString("n0")"
                                  TooltipText="Connected swarm peers"
@@ -75,11 +71,11 @@
                       ColumnTemplateXl="minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr)">
                     <SectionCard Title="Node identity" Description="Peer identity, software versions, and advertised addresses.">
                         <Stack GapScale="LayoutGap.Medium">
+                            <FormField Text="Peer ID">
+                                <CopyableMonoValue Value="@summary.PeerId" Truncate="false"
+                                                   AriaLabel="Copy node peer ID" title="@summary.PeerId" data-testid="dashboard-peer-id" />
+                            </FormField>
                             <CompactStatStrip>
-                                <CompactStat Label="peer"
-                                             Value="@Shorten(summary.PeerId, 24)"
-                                             TooltipText="@summary.PeerId"
-                                             Tone="info" />
                                 <CompactStat Label="agent"
                                              Value="@summary.AgentVersion"
                                              Tone="success" />
@@ -98,18 +94,25 @@
 
                             @if (summary.Addresses.Count > 0)
                             {
-                                <BadgesGroup PillStack="true">
+                                <Stack GapScale="LayoutGap.Small">
                                     @foreach (var address in summary.Addresses.Take(4))
                                     {
-                                        <StatusBadge @key="address"
-                                                     Text="@Shorten(address, 42)"
-                                                     Tone="neutral" />
+                                        <CopyableMonoValue @key="address" Value="@address" Truncate="false"
+                                                           AriaLabel="Copy advertised address" title="@address" data-testid="dashboard-advertised-address" />
                                     }
                                     @if (summary.Addresses.Count > 4)
                                     {
-                                        <StatusBadge Text="@($"{summary.Addresses.Count - 4:n0} more")" Tone="info" />
+                                        <details>
+                                            <summary>@($"{summary.Addresses.Count - 4:n0} more addresses")</summary>
+                                            <Stack GapScale="LayoutGap.Small">
+                                                @foreach (var address in summary.Addresses.Skip(4)) {
+                                                    <CopyableMonoValue Value="@address" Truncate="false"
+                                                                       AriaLabel="Copy advertised address" title="@address" />
+                                                }
+                                            </Stack>
+                                        </details>
                                     }
-                                </BadgesGroup>
+                                </Stack>
                             }
                         </Stack>
                     </SectionCard>
@@ -132,11 +135,11 @@
                             <CompactStat Label="repo version"
                                          Value="@summary.RepoVersion"
                                          Tone="neutral" />
-                            <CompactStat Label="path"
-                                         Value="@Shorten(summary.RepoPath, 24)"
-                                         TooltipText="@summary.RepoPath"
-                                         Tone="neutral" />
                         </CompactStatStrip>
+                        <FormField Text="Repository path">
+                            <CopyableMonoValue Value="@summary.RepoPath" Truncate="false"
+                                               AriaLabel="Copy repository path" title="@summary.RepoPath" data-testid="dashboard-repository-path" />
+                        </FormField>
                     </SectionCard>
 
                     <SectionCard Title="Network activity" Description="Swarm, bootstrap, address filter, and PubSub counts.">
@@ -217,14 +220,20 @@
                                 <ListGroup>
                                     @foreach (var peer in summary.ConnectedPeers.Take(6))
                                     {
-                                        <SelectionListItem @key="peer.Id"
-                                                           Title="@Shorten(peer.Id, 34)"
-                                                           Eyebrow="Connected peer"
-                                                           Meta="@peer.Latency"
-                                                           Summary="@peer.ConnectedAddress">
+                                        <SelectionListItem @key="peer.Id" Title="Connected peer" Meta="@peer.Latency">
                                             <Status>
                                                 <StatusBadge Text="@Shorten(peer.AgentVersion, 24)" Tone="success" />
                                             </Status>
+                                            <ChildContent>
+                                                <Stack GapScale="LayoutGap.Small">
+                                                    <CopyableMonoValue Value="@peer.Id" Truncate="false"
+                                                                       AriaLabel="Copy connected peer ID" title="@peer.Id" />
+                                                    @if (!string.IsNullOrWhiteSpace(peer.ConnectedAddress)) {
+                                                        <CopyableMonoValue Value="@peer.ConnectedAddress" Truncate="false"
+                                                                           AriaLabel="Copy connected address" title="@peer.ConnectedAddress" />
+                                                    }
+                                                </Stack>
+                                            </ChildContent>
                                         </SelectionListItem>
                                     }
                                 </ListGroup>

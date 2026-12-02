@@ -18,7 +18,8 @@
                 {
                     var isCurrent = string.Equals(CurrentFolderSnapshot.NormalizedPath, breadcrumb.Path, StringComparison.Ordinal);
 
-                    <Button Text="@breadcrumb.Label"
+                    <Button Text="@FilesUiText.Shorten(breadcrumb.Label, 36)"
+                            title="@breadcrumb.Path"
                             Tone="@(isCurrent ? ButtonTone.Info : ButtonTone.Default)"
                             Variant="@(isCurrent ? Variant.Filled : Variant.Text)"
                             Click="@(() => OnOpenBreadcrumb.InvokeAsync(breadcrumb))"
@@ -53,8 +54,7 @@
                                                IsVirtual="@IsVirtual(item)"
                                                OnSelect="@(() => OnSelectItem.InvokeAsync(item))"
                                                OnOpen="@(() => OnOpenItem.InvokeAsync(item))"
-                                               OnOpenContextMenu="@((MouseEventArgs args) => HandleOpenContextMenuAsync(args, item))"
-                                               OnCopyTarget="@OnCopyTarget" />
+                                               OnOpenContextMenu="@((MouseEventArgs args) => HandleOpenContextMenuAsync(args, item))" />
                     </Column>
                 }
             </Row>
@@ -104,9 +104,6 @@
 
     [Parameter]
     public EventCallback<FilesContextMenuRequest> OnOpenContextMenu { get; set; }
-
-    [Parameter]
-    public EventCallback<string> OnCopyTarget { get; set; }
 
     private bool ResolveIsSelected(NodeExplorerItemSnapshot item)
         => IsItemSelected?.Invoke(item) ?? false;

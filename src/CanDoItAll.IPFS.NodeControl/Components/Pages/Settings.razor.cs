@@ -227,15 +227,6 @@ public partial class Settings
         return Task.CompletedTask;
     }
 
-    private static string Shorten(string value, int limit)
-    {
-        if (string.IsNullOrWhiteSpace(value) || value.Length <= limit)
-        {
-            return value;
-        }
-
-        return $"{value[..(limit - 3)]}...";
-    }
 
     private void HandleNodeSessionChanged()
     {

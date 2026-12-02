@@ -129,3 +129,66 @@ h1:focus {
     max-height: max(12rem, calc(100dvh - 23rem));
     overflow-y: auto;
 }
+
+.pin-review-heading {
+    margin: 0 0 0.45rem;
+    color: var(--tone-text-strong);
+    font-size: 1rem;
+    font-weight: 650;
+}
+
+.pin-review-fields {
+    margin: 0;
+    min-width: 0;
+}
+
+.pin-request-field {
+    display: grid;
+    grid-template-columns: min(38%, 7.5rem) minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 0.6rem;
+    padding-block: 0.25rem;
+    font-size: 0.875rem;
+}
+
+.pin-request-field dt {
+    color: var(--tone-text-muted);
+}
+
+.pin-request-field dd {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.cda-copyable-mono-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    max-width: 100%;
+    vertical-align: middle;
+}
+
+.cda-copyable-mono-value .cda-text-block--mono {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    font-size: 0.8125rem;
+}
+
+.cda-copyable-mono-value button {
+    flex: none;
+    min-inline-size: 1.75rem;
+    min-block-size: 1.75rem;
+}
+
+.pin-request-audit {
+    border-top: 1px solid var(--tone-border-soft);
+}
+
+.pin-request-audit summary {
+    padding-block: 0.65rem;
+    color: var(--tone-text-strong);
+    font-weight: 600;
+    cursor: pointer;
+}

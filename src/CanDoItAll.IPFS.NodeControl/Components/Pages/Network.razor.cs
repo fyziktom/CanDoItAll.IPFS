@@ -462,15 +462,6 @@ public partial class Network
         });
     }
 
-    private static string Shorten(string value, int limit)
-    {
-        if (string.IsNullOrWhiteSpace(value) || value.Length <= limit)
-        {
-            return value;
-        }
-
-        return $"{value[..(limit - 3)]}...";
-    }
 
     private static string FormatBytes(ulong bytes)
     {

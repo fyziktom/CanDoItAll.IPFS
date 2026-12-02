@@ -1,7 +1,6 @@
 @page "/pin-requests"
 @implements IDisposable
 @using CanDoItAll.IPFS.NodeControl.Components.Pages.PinRequestsComponents
-@inject IJSRuntime JSRuntime
 @inject ILogger<PinRequests> Logger
 @inject NotificationService NotificationService
 @inject RemotePinRequestStore RemotePinRequestStore
@@ -15,24 +14,7 @@
                     Title="Pin requests"
                     Description="Review incoming pin shares, confirm the sender, and accept only the content you want on this receiver."
                     Compact="true">
-            <Stats>
-                <CompactStat Label="all"
-                             Value="@requests.Count.ToString("n0")"
-                             TooltipText="All requests"
-                             Tone="info" />
-                <CompactStat Label="pending"
-                             Value="@pendingCount.ToString("n0")"
-                             Tone="warning" />
-                <CompactStat Label="accepted"
-                             Value="@requests.Count(item => item.State == RemotePinRequestState.Accepted).ToString("n0")"
-                             Tone="success" />
-                <CompactStat Label="failed"
-                             Value="@requests.Count(item => item.State == RemotePinRequestState.Failed).ToString("n0")"
-                             Tone="danger" />
-            </Stats>
             <Actions>
-                <StatusBadge Tone="warning" Text="@($"{pendingCount} pending")" />
-
                 <FormField Text="Import request">
                     <FileInput Change="HandleImportAsync" Accept=".json,application/json" />
                 </FormField>
@@ -40,7 +22,7 @@
                 <HelpPopover AriaLabel="Show pin request help"
                              Heading="Pin requests"
                              Body="Review incoming pin shares, confirm who sent them, then accept only the content you want on this receiver."
-                             Tip="Details stay in the modal so the inbox grid can remain compact." />
+                             Tip="Open Details to check the sender and copy identifiers before accepting a request." />
             </Actions>
         </PageHeader>
     </Header>
@@ -52,112 +34,27 @@
 
         @if (requests.Count == 0)
         {
-            <Grid Gap="LayoutGap.Medium"
-                  AlignItems="AlignItems.Start"
-                  ColumnTemplateXl="minmax(0,1.1fr) minmax(0,1fr) minmax(22rem,0.75fr)">
-                    <SectionCard Title="Requests inbox" Description="Live deliveries and offline imports land in the same review queue.">
-                        <Stack Gap="0.75rem">
-                            <CompactStatStrip>
-                                <CompactStat Label="all" Value="@requests.Count.ToString("n0")" Tone="info" />
-                                <CompactStat Label="pending" Value="@pendingCount.ToString("n0")" Tone="warning" />
-                                <CompactStat Label="accepted" Value="@requests.Count(item => item.State == RemotePinRequestState.Accepted).ToString("n0")" Tone="success" />
-                                <CompactStat Label="failed" Value="@requests.Count(item => item.State == RemotePinRequestState.Failed).ToString("n0")" Tone="danger" />
-                            </CompactStatStrip>
-
-                            <EmptyState Eyebrow="Requests"
-                                        Title="No pin requests yet"
-                                        Description="Pending requests also appear as a badge in the primary navigation." />
-                        </Stack>
-                    </SectionCard>
-
-                    <SectionCard Title="Review flow" Description="Request detail stays in a dialog so the inbox can remain dense.">
-                        <Stack Gap="0.65rem" class="min-w-0 break-words">
-                            <SelectionListItem Title="Inspect sender and content"
-                                               Eyebrow="Step 1"
-                                               Meta="Dialog"
-                                               Summary="Open details to review sender, CID, note, size, and request history before accepting.">
-                                <Status>
-                                    <StatusBadge Text="Review" Tone="info" />
-                                </Status>
-                            </SelectionListItem>
-                            <SelectionListItem Title="Accept or reject"
-                                               Eyebrow="Step 2"
-                                               Meta="Action"
-                                               Summary="Accepted requests are pinned through the connected node; rejected requests remain auditable.">
-                                <Status>
-                                    <StatusBadge Text="Controlled" Tone="warning" />
-                                </Status>
-                            </SelectionListItem>
-                        </Stack>
-                    </SectionCard>
-
-                    <SectionCard Title="Import surface" Description="Use the header import action when a request arrives as JSON.">
-                        <Stack Gap="0.75rem">
-                            <StatusBadge Text="Offline JSON supported" Tone="success" />
-                            <TextBlock TextStyle="@(TextStyle.Body2)" Value="Imported requests use the same review workflow as live deliveries." />
-                            <StatusBadge Text="@($"{pendingCount} pending")" Tone="warning" />
-                        </Stack>
-                    </SectionCard>
-            </Grid>
+            <EmptyState Title="No pin requests yet" Description="Import a request file or share content from another node." />
         }
         else
         {
-            <Grid Gap="LayoutGap.Medium"
-                  AlignItems="AlignItems.Start"
-                  ColumnTemplateXl="minmax(0,1.35fr) minmax(24rem,0.65fr)">
-                <PanelCard>
-                    <PinRequestsFilterToolbar Filters="@filterSummaries"
-                                              VisibleCount="@visibleRequests.Count"
-                                              OnFilterSelected="SetFilter" />
-
-                    @if (visibleRequests.Count == 0)
-                    {
-                        <EmptyState Eyebrow="Filtered" Title="No matching requests"
-                                    Description="Change the filter to inspect accepted, rejected, failed, or pending requests." />
-                    }
-                    else
-                    {
-                        <Grid ColumnTemplate="repeat(auto-fit, minmax(min(100%, 20rem), 1fr))">
-                            @foreach (var request in visibleRequests)
-                            {
-                                <PinRequestCard Request="request"
-                                                IsBusy="@IsBusy(request.Request.RequestId)"
-                                                OnOpenDetails="OpenDetails"
-                                                OnAccept="AcceptAsync"
-                                                OnReject="RejectAsync"
-                                                OnCopy="CopyTextAsync" />
-                            }
-                        </Grid>
-                    }
-                </PanelCard>
-
-                <Stack Gap="1rem">
-                    <SectionCard Title="Queue posture" Description="Compact inbox state for the active review filter.">
-                        <CompactStatStrip>
-                            <CompactStat Label="visible" Value="@visibleRequests.Count.ToString("n0")" Tone="info" />
-                            <CompactStat Label="pending" Value="@pendingCount.ToString("n0")" Tone="warning" />
-                            <CompactStat Label="accepted" Value="@requests.Count(item => item.State == RemotePinRequestState.Accepted).ToString("n0")" Tone="success" />
-                            <CompactStat Label="failed" Value="@requests.Count(item => item.State == RemotePinRequestState.Failed).ToString("n0")" Tone="danger" />
-                        </CompactStatStrip>
-                    </SectionCard>
-
-                    <SectionCard Title="Review actions" Description="Details, accept, and reject stay on each request card and in the details dialog.">
-                        <Stack Gap="0.65rem" class="min-w-0 break-words">
-                            @foreach (var filter in filterSummaries.Take(4))
+            <Stack Gap="1rem">
+                <PinRequestsFilterToolbar Filters="@filterSummaries" VisibleCount="@visibleRequests.Count" OnFilterSelected="SetFilter" />
+                @if (visibleRequests.Count == 0)
+                {
+                    <EmptyState Title="No matching requests" Description="Select another request status to see more results." />
+                }
+                else
+                {
+                    <Grid ColumnTemplate="repeat(auto-fill, minmax(min(100%, 23rem), 1fr))" AlignItems="AlignItems.Start">
+                        @foreach (var request in visibleRequests)
                         {
-                                <SelectionListItem Title="@filter.Label"
-                                                   Eyebrow="Filter"
-                                                   Meta="@filter.Count.ToString("n0")"
-                                                   Summary="Use the filter toolbar to narrow the active review queue.">
-                                    <Status>
-                                        <StatusBadge Text="@(filter.IsActive ? "Active" : "Available")" Tone="@(filter.IsActive ? "info" : "neutral")" />
-                                    </Status>
-                                </SelectionListItem>
-                            }
-                        </Stack>
-                    </SectionCard>
-                </Stack>
-            </Grid>
+                            <PinRequestCard @key="request.Request.RequestId" Request="request" IsBusy="@IsBusy(request.Request.RequestId)"
+                                            OnOpenDetails="OpenDetails" OnAccept="AcceptAsync" OnReject="RejectAsync" />
+                        }
+                    </Grid>
+                }
+            </Stack>
         }
     </ChildContent>
 </PageScaffold>
@@ -168,8 +65,7 @@
                              IsBusy="@IsBusy(selectedRequest.Request.RequestId)"
                              OnClose="CloseDetails"
                              OnAccept="AcceptAsync"
-                             OnReject="RejectAsync"
-                             OnCopy="CopyTextAsync" />
+                             OnReject="RejectAsync" />
 }
 
 @code {
@@ -179,7 +75,6 @@
     private string? busyRequestId;
     private string? errorMessage;
     private string? selectedRequestId;
-    private int pendingCount;
     private PinRequestFilter activeFilter = PinRequestFilter.All;
 
     private StoredRemotePinRequest? SelectedRequest
@@ -299,7 +194,6 @@
     private void RefreshRequests()
     {
         requests = RemotePinRequestStore.List();
-        pendingCount = requests.Count(item => item.State == RemotePinRequestState.Pending);
         visibleRequests = PinRequestPresentation.FilterRequests(requests, activeFilter);
         filterSummaries = BuildFilterSummaries(requests, activeFilter);
 
@@ -327,37 +221,6 @@
         activeFilter = filter;
         visibleRequests = PinRequestPresentation.FilterRequests(requests, activeFilter);
         filterSummaries = BuildFilterSummaries(requests, activeFilter);
-    }
-
-    private Task CopyTextAsync(PinRequestCopyRequest copyRequest)
-        => CopyTextAsync(copyRequest.Value, copyRequest.Label);
-
-    private async Task CopyTextAsync(string value, string label)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return;
-        }
-
-        try
-        {
-            await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", value).ConfigureAwait(false);
-            NotificationService.Notify(new NotificationMessage
-            {
-                Severity = NotificationSeverity.Success,
-                Summary = $"{label} copied",
-                Detail = PinRequestPresentation.FormatCompactId(value)
-            });
-        }
-        catch (Exception ex)
-        {
-            NotificationService.Notify(new NotificationMessage
-            {
-                Severity = NotificationSeverity.Error,
-                Summary = $"Could not copy {label.ToLowerInvariant()}",
-                Detail = ex.Message
-            });
-        }
     }
 
     private static IReadOnlyList<PinRequestFilterSummary> BuildFilterSummaries(

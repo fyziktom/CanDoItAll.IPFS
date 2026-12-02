@@ -22,25 +22,15 @@
                                  Value="@(TargetItem.IsDirectory ? FilesUiText.CountLabel(TargetItem.ChildCount) : FilesUiText.FormatSize(TargetItem.Size))"
                                  TooltipText="Directory item count or file size."
                                  Tone="warning" />
-                    <CompactStat Label="path"
-                                 Value="@FilesUiText.Shorten(TargetItem.Path, 22)"
-                                 TooltipText="@TargetItem.Path"
-                                 Tone="success" />
                 </CompactStatStrip>
 
+                <FormField Text="Path">
+                    <CopyableMonoValue Value="@TargetItem.Path" Truncate="false"
+                                       AriaLabel="Copy file path" title="@TargetItem.Path" data-testid="file-unpin-path" />
+                </FormField>
                 <FormField Text="CID">
-                    <End>
-                        <Button Text="Copy"
-                                Size="@(ButtonSize.Small)"
-                                Variant="@(Variant.Text)"
-                                Tone="ButtonTone.Default"
-                                Click="HandleCopyAsync" />
-                    </End>
-
-                    <ChildContent>
-                        <TextInput Value="@TargetItem.Target"
-                                 ReadOnly="true" />
-                    </ChildContent>
+                    <CopyableMonoValue Value="@TargetItem.Target" Truncate="false"
+                                       AriaLabel="Copy file CID" title="@TargetItem.Target" data-testid="file-unpin-cid" />
                 </FormField>
 
                 <SectionCard Title="Garbage collection"
@@ -92,8 +82,6 @@
     [Parameter]
     public EventCallback<bool> DeleteImmediatelyChanged { get; set; }
 
-    [Parameter]
-    public EventCallback<string> OnCopyTarget { get; set; }
 
     [Parameter]
     public EventCallback OnClose { get; set; }
@@ -101,8 +89,4 @@
     [Parameter]
     public EventCallback OnConfirm { get; set; }
 
-    private Task HandleCopyAsync()
-        => TargetItem is null
-            ? Task.CompletedTask
-            : OnCopyTarget.InvokeAsync(TargetItem.Target);
 }

@@ -35,7 +35,9 @@ public sealed class HomeDashboardComponentTests
 
         cut.WaitForAssertion(() =>
         {
-            StringAssert.Contains(cut.Markup, peer.Id.ToString()[..16]);
+            var peerId = cut.Find("[data-testid='dashboard-peer-id']");
+            StringAssert.Contains(peerId.TextContent, peer.Id.ToString());
+            Assert.IsNotNull(peerId.QuerySelector("button[aria-label='Copy node peer ID']"));
             StringAssert.Contains(cut.Markup, "Node identity");
             StringAssert.Contains(cut.Markup, "Storage");
             StringAssert.Contains(cut.Markup, "Network activity");

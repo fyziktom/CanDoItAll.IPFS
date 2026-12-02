@@ -1,5 +1,3 @@
-﻿@using System.Globalization
-@using System.IO
 @inject IJSRuntime JSRuntime
 @inject KnownRemotePinTargetBrowserStorage KnownRemotePinTargetBrowserStorage
 @inject NotificationService NotificationService
@@ -7,239 +5,167 @@
 
 @if (TargetItem is not null)
 {
-    <Dialog IsOpen="true"
-            Eyebrow="Share"
-            Title="@($"Pin {TargetItem.DisplayName} on another node")"
-            Subtitle="Choose a receiver, probe the control app, then send a live request or export the same request for offline delivery."
-            Size="@(ModalSize.Wide)"
-            OnClose="CloseAsync">
+    <Dialog IsOpen="true" Title="Share a pin" Size="ModalSize.Medium" DenseChrome="true"
+            ShowCloseButton="@(!isBusy)" CloseOnBackdrop="@(!isBusy)" OnClose="CloseAsync">
         <ChildContent>
-            <Stack Gap="1rem">
-                <Steps Value="@(shareStep - 1)" NavigationDisabled="true" aria-label="Share steps">
-                    <StepsItem Text="Choose receiver" />
-                    <StepsItem Text="Probe" />
-                    <StepsItem Text="Note and send" />
-                </Steps>
+            <Stack Gap="var(--cad-space-content-gap)">
+                @if (!string.Equals(TargetItem.DisplayName, TargetItem.Target, StringComparison.Ordinal))
+                {
+                    <strong>@TargetItem.DisplayName</strong>
+                }
+                <MetaList>
+                    <span>@(TargetItem.IsDirectory ? "Folder" : "File") · @GetContentSummary(TargetItem)</span>
+                    <span>CID <CopyableMonoValue Value="@TargetItem.Target" AriaLabel="Copy content CID" /></span>
+                </MetaList>
 
-            @if (!string.IsNullOrWhiteSpace(errorMessage))
-            {
-                <Alert AlertStyle="@(AlertStyle.Warning)">@errorMessage</Alert>
-            }
-
-            @if (!string.IsNullOrWhiteSpace(resultMessage))
-            {
-                <Alert AlertStyle="@(ResolveResultAlertStyle())">
-                    <strong>@GetResultTitle()</strong>
-                    <p>@resultMessage</p>
-                </Alert>
-            }
-
-            @if (shareStep == 1)
-            {
-                <Stack Gap="1rem">
-                    <CompactStatStrip>
-                        <CompactStat Label="content"
-                                     Value="@Shorten(TargetItem.DisplayName, 24)"
-                                     TooltipText="@TargetItem.DisplayName"
-                                     Tone="info" />
-                        <CompactStat Label="type"
-                                     Value="@(TargetItem.IsDirectory ? "Folder root" : "File")"
-                                     TooltipText="Current share payload type."
-                                     Tone="success" />
-                        <CompactStat Label="cid"
-                                     Value="@Shorten(TargetItem.Target, 24)"
-                                     TooltipText="@TargetItem.Target"
-                                     Tone="warning" />
-                    </CompactStatStrip>
-
+                @if (errorMessage is not null)
+                {
+                    <Alert AlertStyle="AlertStyle.Warning">@errorMessage</Alert>
+                }
+                @if (resultMessage is not null)
+                {
+                    <Alert AlertStyle="@(sentLive ? AlertStyle.Success : AlertStyle.Info)">
+                        <strong>@(sentLive ? "Request delivered" : "Request exported")</strong>
+                        <p>@resultMessage</p>
+                    </Alert>
+                    <MetaList>
+                        <span>Request ID <CopyableMonoValue Value="@resultRequestId" AriaLabel="Copy request ID" /></span>
+                        @if (sentLive && SelectedTarget is { } destination)
+                        {
+                            <span>Receiver <CopyableMonoValue Value="@destination.ControlAppUrl" AriaLabel="Copy receiver URL" /></span>
+                        }
+                    </MetaList>
+                }
+                else if (shareStep == ShareStep.Receiver)
+                {
                     @if (!hasLoadedKnownTargets)
                     {
-                        <LoadingState Eyebrow="Receivers"
-                                      Title="Loading saved receivers"
-                                      Description="Saved control-app targets are loading from this browser profile." />
-                    }
-                    else if (knownTargets.Count == 0)
-                    {
-                        <EmptyState Eyebrow="Receivers"
-                                    Title="No saved receivers yet"
-                                    Description="Add a control-app URL below. The sender app will reuse it as a selectable card next time." />
+                        <LoadingState Title="Loading receivers" />
                     }
                     else
                     {
-                        <Grid ColumnTemplate="repeat(auto-fit, minmax(min(100%, 14rem), 1fr))">
-                            @foreach (var target in knownTargets)
+                        @if (knownTargets.Count > 0)
+                        {
+                            <FormField Text="Saved receiver">
+                                <SelectInput TValue="string" Value="@selectedTargetId" ValueChanged="SelectTarget"
+                                             aria-label="Saved receiver" disabled="@isBusy">
+                                    @foreach (var target in knownTargets)
+                                    {
+                                        <option value="@target.Id">@target.Label</option>
+                                    }
+                                </SelectInput>
+                            </FormField>
+                            @if (SelectedTarget is { } targetInfo)
                             {
-                                <SelectionListItem Title="@target.Label" Summary="@target.ControlAppUrl"
-                                                   IsSelected="@IsSelectedTarget(target)"
-                                                   OnSelect="@(() => SelectTarget(target.Id))">
-                                    @if (!string.IsNullOrWhiteSpace(target.LastKnownNodeLabel))
+                                <MetaList>
+                                    <span>Control app <CopyableMonoValue Value="@targetInfo.ControlAppUrl" AriaLabel="Copy receiver URL" /></span>
+                                    @if (!string.IsNullOrWhiteSpace(targetInfo.LastKnownNodeLabel))
                                     {
-                                        <small>Last node: @target.LastKnownNodeLabel</small>
+                                        <span>Last seen: @targetInfo.LastKnownNodeLabel</span>
                                     }
-                                    @if (!string.IsNullOrWhiteSpace(target.LastFailureMessage))
+                                    @if (!string.IsNullOrWhiteSpace(targetInfo.LastKnownPeerId))
                                     {
-                                        <small>Last issue: @target.LastFailureMessage</small>
+                                        <span>Last known peer <CopyableMonoValue Value="@targetInfo.LastKnownPeerId" AriaLabel="Copy last known peer ID" /></span>
                                     }
-                                </SelectionListItem>
+                                </MetaList>
+                                @if (targetInfo.LastFailureMessage is not null && errorMessage is null)
+                                {
+                                    <small>Last connection failed: @targetInfo.LastFailureMessage</small>
+                                }
                             }
-                        </Grid>
+                            @if (!addingReceiver)
+                            {
+                                <InlineActions><Button Text="Add another receiver" Tone="ButtonTone.Default" Variant="Variant.Text"
+                                                       Click="@(() => addingReceiver = true)" Disabled="@isBusy" /></InlineActions>
+                            }
+                        }
+                        @if (knownTargets.Count == 0 || addingReceiver)
+                        {
+                            <FormRow Split="true">
+                                <FormField Text="Control-app URL">
+                                    <TextInput @bind-Value="newTargetUrl" aria-label="Control-app URL" Placeholder="https://node.example.org/"
+                                               Immediate="true" Disabled="@isBusy" />
+                                </FormField>
+                                <FormField Text="Receiver label (optional)">
+                                    <TextInput @bind-Value="newTargetLabel" aria-label="Receiver label" Placeholder="Backup node"
+                                               Immediate="true" Disabled="@isBusy" />
+                                </FormField>
+                            </FormRow>
+                            <InlineActions>
+                                <Button Text="Save receiver" Variant="Variant.Outlined" Click="AddKnownTargetAsync"
+                                        Disabled="@(isBusy || string.IsNullOrWhiteSpace(newTargetUrl))" />
+                                @if (knownTargets.Count > 0)
+                                {
+                                    <Button Text="Cancel adding" Tone="ButtonTone.Default" Variant="Variant.Text"
+                                            Click="@(() => addingReceiver = false)" Disabled="@isBusy" />
+                                }
+                            </InlineActions>
+                        }
                     }
-
-                    <Row Gap="1rem">
-                        <Column Size="12" SizeXL="6">
-                            <FormField Text="Receiver label">
-                                <TextInput Value="@newTargetLabel"
-                                         ValueChanged="HandleNewTargetLabelChanged"
-                                         Placeholder="Backup node"
-                                         Immediate="true"
-                                         Disabled="@isBusy" />
-                            </FormField>
-                        </Column>
-                        <Column Size="12" SizeXL="6">
-                            <FormField Text="Control-app URL">
-                                <TextInput Value="@newTargetUrl"
-                                         ValueChanged="HandleNewTargetUrlChanged"
-                                         Placeholder="http://192.168.1.55:5092/"
-                                         Immediate="true"
-                                         Disabled="@isBusy" />
-                            </FormField>
-                        </Column>
-                    </Row>
-
-                    <Stack Orientation="Orientation.Horizontal"
-                           Wrap="FlexWrap.Wrap"
-                           Gap="0.75rem">
-                        <Button Text="Add receiver"
-                                Tone="ButtonTone.Default"
-                                Variant="@(Variant.Outlined)"
-                                Click="AddKnownTargetAsync"
-                                Disabled="@isBusy" />
-                        <Button Text="Continue to probe"
-                                Click="BeginProbeAsync"
-                                Disabled="@(isBusy || SelectedTarget is null)" />
-                    </Stack>
-                </Stack>
-            }
-            else if (shareStep == 2)
-            {
-                <Stack Gap="1rem">
-                    @if (isBusy)
+                }
+                else
+                {
+                    @if (probeSnapshot is { NodeHealthy: true } receiver && SelectedTarget is { } destination)
                     {
-                        <LoadingState Eyebrow="Probe"
-                                      Title="Probing receiver"
-                                      Description="Checking that the remote control app responds and the receiver node can report a healthy identity." />
-                    }
-                    else if (probeSnapshot is not null && probeSnapshot.NodeHealthy)
-                    {
-                        <Alert AlertStyle="@(AlertStyle.Success)">
-                            <strong>Receiver is reachable</strong>
-                            <p>@(SelectedTarget?.Label ?? "Receiver") responded and reported a healthy node. You can continue to the note step now.</p>
-                        </Alert>
-
-                        <CompactStatStrip>
-                            <CompactStat Label="receiver"
-                                         Value="@probeSnapshot.NodeLabel"
-                                         TooltipText="Healthy node label reported by the receiver."
-                                         Tone="success" />
-                            <CompactStat Label="peer"
-                                         Value="@Shorten(probeSnapshot.PeerId, 24)"
-                                         TooltipText="@probeSnapshot.PeerId"
-                                         Tone="info" />
-                            <CompactStat Label="node api"
-                                         Value="@Shorten(probeSnapshot.NodeBaseUrl, 24)"
-                                         TooltipText="@probeSnapshot.NodeBaseUrl"
-                                         Tone="warning" />
-                            <CompactStat Label="control app"
-                                         Value="@Shorten(probeSnapshot.ControlAppUrl, 24)"
-                                         TooltipText="@probeSnapshot.ControlAppUrl"
-                                         Tone="neutral" />
-                        </CompactStatStrip>
-
-                        <Stack Orientation="Orientation.Horizontal"
-                               Wrap="FlexWrap.Wrap"
-                               Gap="0.75rem">
-                            <Button Text="Back"
-                                    Tone="ButtonTone.Default"
-                                    Variant="@(Variant.Outlined)"
-                                    Click="BackToSelection" />
-                            <Button Text="Continue" Click="ContinueToCompose" />
-                        </Stack>
+                        <strong>Healthy receiver · @receiver.NodeLabel</strong>
+                        <MetaList>
+                            <span>Control app <CopyableMonoValue Value="@destination.ControlAppUrl" AriaLabel="Copy receiver URL" /></span>
+                            <span>Peer ID <CopyableMonoValue Value="@receiver.PeerId" AriaLabel="Copy receiver peer ID" /></span>
+                        </MetaList>
+                        <details>
+                            <summary>Receiver addresses</summary>
+                            <Stack Gap="var(--cad-space-compact-gap)">
+                                <span>Node API <CopyableMonoValue Value="@receiver.NodeBaseUrl" AriaLabel="Copy receiver node API URL" /></span>
+                                @if (!string.Equals(receiver.ControlAppUrl, destination.ControlAppUrl, StringComparison.Ordinal))
+                                {
+                                    <span>Advertised control app <CopyableMonoValue Value="@receiver.ControlAppUrl" AriaLabel="Copy advertised control URL" /></span>
+                                }
+                                @foreach (var address in receiver.Addresses)
+                                {
+                                    <CopyableMonoValue Value="@address" AriaLabel="@($"Copy peer address {address}")" />
+                                }
+                            </Stack>
+                        </details>
                     }
                     else
                     {
-                        <Alert AlertStyle="@(AlertStyle.Danger)">
-                            <strong>Probe failed</strong>
-                            <p>The selected control app did not return a healthy receiver response. Review the address and try again.</p>
-                        </Alert>
-
-                        <Stack Orientation="Orientation.Horizontal"
-                               Wrap="FlexWrap.Wrap"
-                               Gap="0.75rem">
-                            <Button Text="Back"
-                                    Tone="ButtonTone.Default"
-                                    Variant="@(Variant.Outlined)"
-                                    Click="BackToSelection" />
-                        </Stack>
+                        <Alert AlertStyle="AlertStyle.Info"><strong>Offline export</strong><p>No receiver has been verified. Deliver the downloaded file to the receiver for import.</p></Alert>
                     }
-                </Stack>
-            }
-            else
-            {
-                <Stack Gap="1rem">
-                    <CompactStatStrip>
-                        <CompactStat Label="receiver"
-                                     Value="@(probeSnapshot?.NodeLabel ?? SelectedTarget?.Label ?? "Receiver")"
-                                     TooltipText="Selected remote node for this request."
-                                     Tone="success" />
-                        <CompactStat Label="control app"
-                                     Value="@Shorten(SelectedTarget?.ControlAppUrl ?? string.Empty, 24)"
-                                     TooltipText="@(SelectedTarget?.ControlAppUrl ?? string.Empty)"
-                                     Tone="info" />
-                        <CompactStat Label="content"
-                                     Value="@Shorten(TargetItem.DisplayName, 24)"
-                                     TooltipText="@TargetItem.DisplayName"
-                                     Tone="warning" />
-                        <CompactStat Label="payload"
-                                     Value="@GetContentSummary(TargetItem)"
-                                     TooltipText="Size or visible direct item count."
-                                     Tone="neutral" />
-                    </CompactStatStrip>
-
-                    <Alert AlertStyle="@(ResolveOutgoingSecurityAlertStyle())">
+                    <Alert AlertStyle="@ResolveOutgoingSecurityAlertStyle()">
                         <strong>@outgoingSecurity.Summary</strong>
                         <p>@outgoingSecurity.Detail</p>
                     </Alert>
-
-                    <FormField Text="Note for the receiver">
-                        <TextAreaInput Value="@noteText"
-                                  ValueChanged="HandleNoteTextChanged"
-                                  Rows="5"
-                                  Placeholder="Explain why this node should pin the file or folder."
-                                  Immediate="true"
-                                  Disabled="@isBusy" />
+                    <FormField Text="Note for the receiver (optional)">
+                        <TextAreaInput @bind-Value="noteText" aria-label="Note for the receiver" Rows="3"
+                                       Immediate="true" Disabled="@isBusy" />
                     </FormField>
-
-                    <Stack Orientation="Orientation.Horizontal"
-                           Wrap="FlexWrap.Wrap"
-                           Gap="0.75rem">
-                        <Button Text="Back"
-                                Tone="ButtonTone.Default"
-                                Variant="@(Variant.Outlined)"
-                                Click="BackToProbe"
-                                Disabled="@isBusy" />
-                        <Button Text="Send live request"
-                                Click="SendLiveRequestAsync"
-                                Disabled="@(isBusy || SelectedTarget is null || !outgoingSecurity.CanCreateRequests)" />
-                        <Button Text="Export request"
-                                Tone="ButtonTone.Default"
-                                Variant="@(Variant.Outlined)"
-                                Click="ExportOfflineAsync"
-                                Disabled="@(isBusy || !outgoingSecurity.CanCreateRequests)" />
-                    </Stack>
-                </Stack>
-            }
+                }
             </Stack>
         </ChildContent>
+        <Footer>
+            <InlineActions>
+                @if (resultMessage is not null)
+                {
+                    <Button Text="Done" Click="CloseAsync" />
+                }
+                else if (shareStep == ShareStep.Receiver)
+                {
+                    <Button Text="Prepare offline export" Tone="ButtonTone.Default" Variant="Variant.Outlined"
+                            Click="PrepareOfflineExport" Disabled="@isBusy" />
+                    <Button Text="@(isBusy ? "Checking receiver…" : "Check receiver")" Click="BeginProbeAsync"
+                            Disabled="@(isBusy || SelectedTarget is null || addingReceiver)" />
+                }
+                else
+                {
+                    <Button Text="Back" Tone="ButtonTone.Default" Variant="Variant.Text" Click="BackToSelection" Disabled="@isBusy" />
+                    <Button Text="Export request" Variant="@(probeSnapshot is null ? Variant.Filled : Variant.Outlined)" Click="ExportOfflineAsync"
+                            Disabled="@(isBusy || !outgoingSecurity.CanCreateRequests)" />
+                    @if (probeSnapshot is { NodeHealthy: true })
+                    {
+                        <Button Text="Send live request" Click="SendLiveRequestAsync" Disabled="@(isBusy || !outgoingSecurity.CanCreateRequests)" />
+                    }
+                }
+            </InlineActions>
+        </Footer>
     </Dialog>
 }
-

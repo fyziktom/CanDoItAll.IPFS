@@ -48,19 +48,17 @@ public sealed class PinRequestComponentsTests
         using var context = CreateContext();
         var request = CreateStoredRequest();
         string? openedRequestId = null;
-        PinRequestCopyRequest? copied = null;
 
         var cut = context.Render<PinRequestCard>(parameters => parameters
             .Add(component => component.Request, request)
             .Add(component => component.IsBusy, false)
-            .Add(component => component.OnOpenDetails, requestId => openedRequestId = requestId)
-            .Add(component => component.OnCopy, copyRequest => copied = copyRequest));
+            .Add(component => component.OnOpenDetails, requestId => openedRequestId = requestId));
 
         StringAssert.Contains(cut.Markup, "Backup copy");
         StringAssert.Contains(cut.Markup, "Compatibility");
         StringAssert.Contains(cut.Markup, "Folder");
         StringAssert.Contains(cut.Markup, "4 KB");
-        StringAssert.Contains(cut.Markup, "Copy address");
+        StringAssert.Contains(cut.Markup, "Copy IPFS address");
         StringAssert.Contains(cut.Markup, "Accept");
         StringAssert.Contains(cut.Markup, "Reject");
 
@@ -68,14 +66,9 @@ public sealed class PinRequestComponentsTests
             .Single(button => string.Equals(button.TextContent.Trim(), "Details", StringComparison.Ordinal))
             .Click();
 
-        cut.Find("code[title='12D3KooWSender']")
-            .ParentElement!
-            .QuerySelector("button")!
-            .Click();
-
         Assert.AreEqual(request.Request.RequestId, openedRequestId);
-        Assert.IsNotNull(copied);
-        Assert.AreEqual("Sender ID", copied.Label);
+        Assert.AreEqual(request.Request.Sender.PeerId,
+            cut.FindComponents<CopyButton>().Single(button => button.Instance.AriaLabel == "Copy Peer ID").Instance.Value);
     }
 
     [TestMethod]
@@ -83,24 +76,25 @@ public sealed class PinRequestComponentsTests
     {
         using var context = CreateContext();
         var request = CreateStoredRequest();
-        PinRequestCopyRequest? copied = null;
 
         var cut = context.Render<PinRequestDetailsDialog>(parameters => parameters
             .Add(component => component.Request, request)
-            .Add(component => component.IsBusy, false)
-            .Add(component => component.OnCopy, copyRequest => copied = copyRequest));
+            .Add(component => component.IsBusy, false));
 
         StringAssert.Contains(cut.Markup, "Compatibility mode");
         StringAssert.Contains(cut.Markup, "Direct items");
         StringAssert.Contains(cut.Markup, "Please pin this folder for the remote team.");
         StringAssert.Contains(cut.Markup, "/ipfs/bafy-request");
 
-        cut.Find("code[title='bafy-request']")
-            .ParentElement!
-            .QuerySelector("button")!
-            .Click();
-
-        Assert.IsNotNull(copied);
+        var copyValues = cut.FindComponents<CopyButton>().ToDictionary(button => button.Instance.AriaLabel!, button => button.Instance.Value);
+        Assert.AreEqual(request.Request.Content.Cid, copyValues["Copy CID"]);
+        Assert.AreEqual("/ipfs/" + request.Request.Content.Cid, copyValues["Copy IPFS address"]);
+        Assert.AreEqual(request.Request.Sender.Addresses.Single(), copyValues["Copy Peer address"]);
+        Assert.AreEqual(request.Request.Sender.ControlAppUrl, copyValues["Copy Control app URL"]);
+        Assert.AreEqual(request.Request.Sender.NodeBaseUrl, copyValues["Copy Node API URL"]);
+        Assert.AreEqual(request.Request.RequestId, copyValues["Copy Request ID"]);
+        Assert.IsFalse(copyValues.ContainsKey("Copy Requested path"));
+        Assert.IsFalse(cut.Find("details").HasAttribute("open"));
     }
 
     private static BunitContext CreateContext()

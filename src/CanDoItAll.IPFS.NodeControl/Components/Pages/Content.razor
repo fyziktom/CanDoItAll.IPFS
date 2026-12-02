@@ -113,7 +113,10 @@
                     @if (blockSnapshot is not null)
                     {
                         <Stack GapScale="LayoutGap.Medium">
-                            <TextBlock TextStyle="@(TextStyle.Subtitle2)" Value="@blockSnapshot.Cid" />
+                            <FormField Text="Block CID">
+                                <CopyableMonoValue Value="@blockSnapshot.Cid" Truncate="false"
+                                                   AriaLabel="Copy block CID" title="@blockSnapshot.Cid" data-testid="content-block-cid" />
+                            </FormField>
                             <TextBlock TextStyle="@(TextStyle.Body2)" Value="@($"{blockSnapshot.Size:n0} bytes")" />
                             <pre class="node-code-block">@blockSnapshot.Utf8Preview</pre>
                         </Stack>
@@ -131,12 +134,12 @@
                                      Disabled="@isBusy" />
                         </FormField>
 
-                        <FormField Text="Empty directory CID">
-                            <TextInput Value="@emptyDirectoryCid"
-                                     ValueChanged="HandleEmptyDirectoryCidChanged"
-                                     Placeholder="Created CID appears here"
-                                     Disabled="true" />
-                        </FormField>
+                        @if (!string.IsNullOrWhiteSpace(emptyDirectoryCid)) {
+                            <FormField Text="Empty directory CID">
+                                <CopyableMonoValue Value="@emptyDirectoryCid" Truncate="false"
+                                                   AriaLabel="Copy empty directory CID" title="@emptyDirectoryCid" data-testid="content-directory-cid" />
+                            </FormField>
+                        }
                     </FormRow>
 
                     <InlineActions>
@@ -172,6 +175,10 @@
                             </CompactStatStrip>
 
                             <Stack GapScale="LayoutGap.Medium">
+                                <FormField Text="Object CID">
+                                    <CopyableMonoValue Value="@objectSnapshot.Cid" Truncate="false"
+                                                       AriaLabel="Copy object CID" title="@objectSnapshot.Cid" data-testid="content-object-cid" />
+                                </FormField>
                                 <TextBlock TextStyle="@(TextStyle.Subtitle2)" Value="Data preview" />
                                 <pre class="node-code-block">@objectSnapshot.DataPreview</pre>
                             </Stack>
@@ -180,42 +187,6 @@
                 </FormStack>
             </SectionCard>
 
-            <SectionCard Title="Working set" Description="Current content-tool state and the next likely action.">
-                <Stack Gap="0.75rem">
-                    <CompactStatStrip>
-                        <CompactStat Label="block"
-                                     Value="@Shorten(blockSnapshot?.Cid ?? "none", 18)"
-                                     TooltipText="@(blockSnapshot?.Cid ?? "No block loaded")"
-                                     Tone="success" />
-                        <CompactStat Label="object"
-                                     Value="@Shorten(objectSnapshot?.Cid ?? "none", 18)"
-                                     TooltipText="@(objectSnapshot?.Cid ?? "No object loaded")"
-                                     Tone="info" />
-                        <CompactStat Label="keys"
-                                     Value="@keys.Count.ToString("n0")"
-                                     Tone="warning" />
-                    </CompactStatStrip>
-
-                    <ListGroup>
-                        <SelectionListItem Title="Block lifecycle"
-                                           Eyebrow="Content"
-                                           Meta="Put, get, remove"
-                                           Summary="Write a small raw block, inspect it by CID, then optionally remove it from the block store.">
-                            <Status>
-                                <StatusBadge Text="Block" Tone="success" />
-                            </Status>
-                        </SelectionListItem>
-                        <SelectionListItem Title="Object inspection"
-                                           Eyebrow="DAG-PB"
-                                           Meta="Stats"
-                                           Summary="Inspect object stats here, then switch tabs for JSON DAG and IPNS naming work.">
-                            <Status>
-                                <StatusBadge Text="Object" Tone="info" />
-                            </Status>
-                        </SelectionListItem>
-                    </ListGroup>
-                </Stack>
-            </SectionCard>
                     </Grid>
                 </TabsItem>
 
@@ -258,6 +229,10 @@
 
                 @if (dagSnapshot is not null)
                 {
+                    <FormField Text="DAG path">
+                        <CopyableMonoValue Value="@dagSnapshot.Request" Truncate="false"
+                                           AriaLabel="Copy DAG path" title="@dagSnapshot.Request" data-testid="content-dag-path" />
+                    </FormField>
                     <pre class="node-code-block">@dagSnapshot.Json</pre>
                 }
             </FormStack>
@@ -277,14 +252,11 @@
                             <ListGroup>
                                 @foreach (var key in keys)
                                 {
-                                    <SelectionListItem @key="key.Id"
-                                                       Title="@key.Name"
-                                                       Eyebrow="Key"
-                                                       Meta="@key.Id"
-                                                       Summary="Use this name as the publish key for IPNS updates.">
-                                        <Status>
-                                            <StatusBadge Text="Available" Tone="success" />
-                                        </Status>
+                                    <SelectionListItem @key="key.Id" Title="@key.Name">
+                                        <ChildContent>
+                                            <CopyableMonoValue Value="@key.Id" Truncate="false"
+                                                               AriaLabel="Copy public key ID" title="@key.Id" data-testid="content-key-id" />
+                                        </ChildContent>
                                     </SelectionListItem>
                                 }
                             </ListGroup>
@@ -341,21 +313,22 @@
 
                     @if (!string.IsNullOrWhiteSpace(resolvedPath))
                     {
-                        <Alert AlertStyle="@(AlertStyle.Info)">@resolvedPath</Alert>
+                        <FormField Text="Resolved path">
+                            <CopyableMonoValue Value="@resolvedPath" Truncate="false"
+                                               AriaLabel="Copy resolved IPNS path" title="@resolvedPath" data-testid="content-resolved-path" />
+                        </FormField>
                     }
 
                     @if (publishedName is not null)
                     {
-                        <CompactStatStrip>
-                            <CompactStat Label="name"
-                                         Value="@Shorten(publishedName.NamePath, 24)"
-                                         TooltipText="@publishedName.NamePath"
-                                         Tone="info" />
-                            <CompactStat Label="content"
-                                         Value="@Shorten(publishedName.ContentPath, 24)"
-                                         TooltipText="@publishedName.ContentPath"
-                                         Tone="success" />
-                        </CompactStatStrip>
+                                <FormField Text="Published name">
+                                    <CopyableMonoValue Value="@publishedName.NamePath" Truncate="false"
+                                                       AriaLabel="Copy published IPNS name" title="@publishedName.NamePath" data-testid="content-published-name" />
+                                </FormField>
+                                <FormField Text="Content path">
+                                    <CopyableMonoValue Value="@publishedName.ContentPath" Truncate="false"
+                                                       AriaLabel="Copy published content path" title="@publishedName.ContentPath" data-testid="content-published-path" />
+                                </FormField>
                     }
                 </FormStack>
             </SectionCard>

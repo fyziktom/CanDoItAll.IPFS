@@ -53,24 +53,6 @@
                     </Stack>
                 </PanelCard>
 
-                <CompactStatStrip>
-                    <CompactStat Label="name"
-                                 Value="@FilesUiText.Shorten(PreviewSnapshot.DisplayName, 24)"
-                                 TooltipText="@PreviewSnapshot.DisplayName"
-                                 Tone="info" />
-                    <CompactStat Label="type"
-                                 Value="@PreviewSnapshot.TypeLabel"
-                                 TooltipText="Resolved from the active explorer snapshot."
-                                 Tone="neutral" />
-                    <CompactStat Label="path"
-                                 Value="@FilesUiText.Shorten(PreviewSnapshot.Path, 20)"
-                                 TooltipText="@PreviewSnapshot.Path"
-                                 Tone="warning" />
-                    <CompactStat Label="footprint"
-                                 Value="@FilesUiText.PreviewSizeOrCount(PreviewSnapshot)"
-                                 TooltipText="Directory item count or file size."
-                                 Tone="success" />
-                </CompactStatStrip>
 
                 @if (IsVirtualPreview)
                 {
@@ -83,20 +65,13 @@
                 }
                 else
                 {
+                    <FormField Text="Path">
+                        <CopyableMonoValue Value="@PreviewSnapshot.Path" Truncate="false"
+                                           AriaLabel="Copy file path" title="@PreviewSnapshot.Path" data-testid="file-preview-path" />
+                    </FormField>
                     <FormField Text="CID">
-                        <End>
-                            <Button Text="Copy"
-                                    Size="@(ButtonSize.Small)"
-                                    Variant="@(Variant.Text)"
-                                    Tone="ButtonTone.Default"
-                                    Click="HandleCopyAsync"
-                                    Disabled="@IsBusy" />
-                        </End>
-
-                        <ChildContent>
-                            <TextInput Value="@PreviewSnapshot.Target"
-                                     ReadOnly="true" />
-                        </ChildContent>
+                        <CopyableMonoValue Value="@PreviewSnapshot.Target" Truncate="false"
+                                           AriaLabel="Copy file CID" title="@PreviewSnapshot.Target" data-testid="file-preview-cid" />
                     </FormField>
                 }
 
@@ -228,8 +203,6 @@
     [Parameter]
     public string? DownloadUrl { get; set; }
 
-    [Parameter]
-    public EventCallback<string> OnCopyTarget { get; set; }
 
     [Parameter]
     public EventCallback OnShare { get; set; }
@@ -252,8 +225,4 @@
     [Parameter]
     public EventCallback OnCollapse { get; set; }
 
-    private Task HandleCopyAsync()
-        => PreviewSnapshot is null
-            ? Task.CompletedTask
-            : OnCopyTarget.InvokeAsync(PreviewSnapshot.Target);
 }

@@ -15,8 +15,6 @@ public enum PinRequestFilter
     Failed
 }
 
-public sealed record PinRequestCopyRequest(string Value, string Label);
-
 public sealed record PinRequestFilterSummary(PinRequestFilter Filter, string Label, int Count, bool IsActive);
 
 public static class PinRequestPresentation
@@ -110,16 +108,6 @@ public static class PinRequestPresentation
 
     public static string FormatTimestamp(DateTimeOffset timestamp)
         => timestamp.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
-
-    public static string FormatCompactId(string value)
-    {
-        if (string.IsNullOrWhiteSpace(value) || value.Length <= 18)
-        {
-            return value;
-        }
-
-        return $"{value[..10]}...{value[^6..]}";
-    }
 
     public static string BuildIpfsAddress(string cid)
         => $"/ipfs/{cid}";

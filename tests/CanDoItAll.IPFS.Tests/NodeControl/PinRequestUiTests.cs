@@ -59,7 +59,7 @@ public sealed class PinRequestUiTests
                 StringAssert.Contains(cut.Markup, "Accept");
                 StringAssert.Contains(cut.Markup, "Reject");
                 StringAssert.Contains(cut.Markup, "Direct items");
-                StringAssert.Contains(cut.Markup, "Copy address");
+                Assert.HasCount(1, cut.FindAll("dialog button[aria-label='Copy IPFS address']"));
             }, TimeSpan.FromSeconds(10));
         }
         finally

@@ -299,23 +299,6 @@ function setDropZoneState(element, state, enabled) {
 }
 
 window.filesExplorer = {
-    copyText: async function (value) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(value);
-            return;
-        }
-
-        const fallback = document.createElement("textarea");
-        fallback.value = value;
-        fallback.setAttribute("readonly", "readonly");
-        fallback.style.position = "fixed";
-        fallback.style.top = "-9999px";
-        document.body.appendChild(fallback);
-        fallback.select();
-        document.execCommand("copy");
-        document.body.removeChild(fallback);
-    },
-
     downloadTextFile: function (fileName, content, contentType) {
         const blob = new Blob([content ?? ""], { type: contentType || "text/plain;charset=utf-8" });
         const url = URL.createObjectURL(blob);

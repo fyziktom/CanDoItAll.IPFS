@@ -1,0 +1,19 @@
+<div class="pin-request-field">
+    <dt>@Label</dt>
+    <dd>
+        @if (Copyable && !string.IsNullOrWhiteSpace(Value))
+        {
+            <CopyableMonoValue Value="@Value" AriaLabel="@($"Copy {Label}")" title="@Value" />
+        }
+        else
+        {
+            @(string.IsNullOrWhiteSpace(Value) ? "Unavailable" : Value)
+        }
+    </dd>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public required string Label { get; set; }
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public bool Copyable { get; set; }
+}

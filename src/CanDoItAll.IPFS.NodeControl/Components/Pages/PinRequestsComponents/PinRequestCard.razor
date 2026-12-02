@@ -8,32 +8,12 @@
         <Pill Tone="PillTone.Label" Text="@FormatSize(Request.Request.Content.Size)" />
     </InlineActions>
 
-    <Stack Gap="0.5rem">
-        <Stack Gap="0.25rem">
-            <TextBlock TextStyle="TextStyle.Caption" Value="From" />
-            <strong title="@GetPrimarySenderAddress(Request)">@GetSenderOrigin(Request)</strong>
-        </Stack>
-
-        <Stack Gap="0.25rem">
-            <TextBlock TextStyle="TextStyle.Caption" Value="Sender" />
-            <InlineActions>
-                <code class="min-w-0 max-w-full break-all whitespace-normal" title="@Request.Request.Sender.PeerId">@FormatCompactId(Request.Request.Sender.PeerId)</code>
-                <Button Text="Copy" Size="ButtonSize.Small" Variant="Variant.Text"
-                        Click='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(Request.Request.Sender.PeerId, "Sender ID")))' />
-            </InlineActions>
-        </Stack>
-
-        <Stack Gap="0.25rem">
-            <TextBlock TextStyle="TextStyle.Caption" Value="CID" />
-            <InlineActions>
-                <code class="min-w-0 max-w-full break-all whitespace-normal" title="@Request.Request.Content.Cid">@FormatCompactId(Request.Request.Content.Cid)</code>
-                <Button Text="Copy" Size="ButtonSize.Small" Variant="Variant.Text"
-                        Click='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(Request.Request.Content.Cid, "CID")))' />
-                <Button Text="Copy address" Size="ButtonSize.Small" Variant="Variant.Text"
-                        Click='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(BuildIpfsAddress(Request.Request.Content.Cid), "IPFS address")))' />
-            </InlineActions>
-        </Stack>
-    </Stack>
+    <dl class="pin-review-fields">
+        <PinRequestField Label="From" Value="@GetSenderOrigin(Request)" />
+        <PinRequestField Label="Peer ID" Value="@Request.Request.Sender.PeerId" Copyable="true" />
+        <PinRequestField Label="CID" Value="@Request.Request.Content.Cid" Copyable="true" />
+        <PinRequestField Label="IPFS address" Value="@BuildIpfsAddress(Request.Request.Content.Cid)" Copyable="true" />
+    </dl>
 
     <Stack Gap="0.5rem">
         <span class="text-sm">@GetTimelineLabel(Request)</span>
@@ -56,8 +36,6 @@
 
 @code {
     [Parameter] public EventCallback<string> OnAccept { get; set; }
-
-    [Parameter] public EventCallback<PinRequestCopyRequest> OnCopy { get; set; }
 
     [Parameter] public EventCallback<string> OnOpenDetails { get; set; }
 

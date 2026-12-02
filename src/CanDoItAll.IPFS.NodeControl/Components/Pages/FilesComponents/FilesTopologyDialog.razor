@@ -5,10 +5,13 @@
     <Dialog IsOpen="true"
             Eyebrow="Topology"
             Title="@Title"
-            Subtitle="@Snapshot.RequestedPath"
             Size="@(ModalSize.Wide)"
             OnClose="OnClose">
         <ChildContent>
+            <FormField Text="Path">
+                <CopyableMonoValue Value="@Snapshot.RequestedPath" Truncate="false"
+                                   AriaLabel="Copy topology path" title="@Snapshot.RequestedPath" data-testid="files-topology-path" />
+            </FormField>
             <div class="node-workbench-shell">
                 <CanvasWorkbench Surface="@Surface"
                                  StateChanged="OnStateChanged" />

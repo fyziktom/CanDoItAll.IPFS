@@ -6,6 +6,11 @@ using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading;
+using System.Text.Json;
+using Bunit;
+using CanDoItAll.Components.BaseLib;
+using CanDoItAll.IPFS.NodeControl.Components.Pages;
+using Microsoft.Extensions.DependencyInjection;
 using System.Threading.Tasks;
 using Ipfs.Engine.ClientTests;
 using CanDoItAll.IPFS.NodeControl.Composition;
@@ -136,6 +141,83 @@ public sealed class RemotePinShareWorkflowTests
 
         Assert.AreEqual("Receiver policy rejected this request.", exception.Message);
     }
+
+    [TestMethod]
+    public async Task ShareDialog_ReviewsVerifiedReceiver_BeforeDeliveringRequest() {
+        await using var receiver = await SimulatedRemoteControlAppHost.StartAsync();
+        await using var host = await TestIpfsHttpHost.StartAsync();
+        using var context = CreateDialogContext(CreateShareService(host.BaseAddress, "http://127.0.0.1:5092/"));
+        var target = new KnownRemotePinTarget { Id = "backup", Label = "Backup", ControlAppUrl = receiver.BaseAddress.ToString() };
+        context.JSInterop.Setup<string?>("ipfsNodeControlSettingsStorage.get", "ipfs-node-control.remote-pin-targets")
+            .SetResult(JsonSerializer.Serialize(new[] { target }));
+        var dialog = RenderShareDialog(context);
+        Assert.AreEqual(target.ControlAppUrl, CopyValue(dialog, "Copy receiver URL"));
+        Assert.IsFalse(dialog.FindComponents<Button>().Any(button => button.Instance.Text == "Send live request"));
+
+        await ClickAsync(dialog, "Check receiver");
+        dialog.WaitForAssertion(() => Assert.AreEqual(receiver.Probe.PeerId, CopyValue(dialog, "Copy receiver peer ID")));
+        Assert.AreEqual(receiver.Probe.NodeBaseUrl, CopyValue(dialog, "Copy receiver node API URL"));
+        Assert.AreEqual(0, receiver.StoredRequests.Count);
+        await ClickAsync(dialog, "Send live request");
+
+        dialog.WaitForAssertion(() => Assert.AreEqual(receiver.StoredRequests.Single().Request.RequestId, CopyValue(dialog, "Copy request ID")));
+        Assert.IsFalse(dialog.FindComponents<Button>().Any(button => button.Instance.Text == "Send live request"));
+    }
+
+    [TestMethod]
+    public async Task ShareDialog_ExportsSignedEnvelope_WithoutSelectingOrProbingReceiver() {
+        await using var host = await TestIpfsHttpHost.StartAsync();
+        var securityOptions = new RemotePinSecurityOptions {
+            CompatibilityModeEnabled = false,
+            LocalKeyId = "sender-key",
+            LocalSharedSecret = "sender-secret",
+            RequestExpiryMinutes = 10
+        };
+        using var context = CreateDialogContext(CreateShareService(host.BaseAddress, "http://127.0.0.1:5092/", securityOptions: securityOptions));
+        var dialog = RenderShareDialog(context);
+        await ClickAsync(dialog, "Prepare offline export");
+        Assert.IsTrue(dialog.Markup.Contains("No receiver has been verified.", StringComparison.Ordinal));
+        Assert.IsFalse(dialog.FindComponents<Button>().Any(button => button.Instance.Text == "Send live request"));
+        await ClickAsync(dialog, "Export request");
+        dialog.WaitForAssertion(() => Assert.IsFalse(string.IsNullOrWhiteSpace(CopyValue(dialog, "Copy request ID"))));
+        var download = context.JSInterop.Invocations.Single(invocation => invocation.Identifier == "filesExplorer.downloadTextFile");
+        var request = RemotePinRequestContractSerializer.Deserialize((string)download.Arguments[1]!);
+        Assert.AreEqual(CopyValue(dialog, "Copy request ID"), request.RequestId);
+        Assert.AreEqual(CopyValue(dialog, "Copy content CID"), request.Content.Cid);
+        Assert.IsFalse(string.IsNullOrWhiteSpace(request.Signature));
+    }
+
+    [TestMethod]
+    public async Task ShareDialog_CannotExportWhenOutgoingRequestsAreDisabled() {
+        var securityOptions = new RemotePinSecurityOptions { CompatibilityModeEnabled = false };
+        using var context = CreateDialogContext(CreateShareService(new Uri("http://127.0.0.1:5001/"), "http://127.0.0.1:5092/", securityOptions: securityOptions));
+        var dialog = RenderShareDialog(context);
+        await ClickAsync(dialog, "Prepare offline export");
+        Assert.IsTrue(dialog.FindComponents<Button>().Single(button => button.Instance.Text == "Export request").Find("button").HasAttribute("disabled"));
+        Assert.IsFalse(context.JSInterop.Invocations.Any(invocation => invocation.Identifier == "filesExplorer.downloadTextFile"));
+    }
+
+    private static BunitContext CreateDialogContext(RemotePinShareService shareService) {
+        var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        context.JSInterop.SetupModule("./_content/CanDoItAll.Components.BaseLib/Components/Modals/Dialog.razor.js");
+        context.Services.AddCanDoItAllBaseLib();
+        context.Services.AddSingleton(shareService);
+        context.Services.AddScoped<KnownRemotePinTargetBrowserStorage>();
+        return context;
+    }
+
+    private static IRenderedComponent<RemotePinShareModal> RenderShareDialog(BunitContext context) {
+        const string cid = "bafy-test-content-with-a-long-copyable-identifier";
+        var item = new NodeExplorerItemSnapshot("notes.txt", "/ipfs/" + cid, cid, false, "File", 17, 0);
+        return context.Render<RemotePinShareModal>(parameters => parameters.Add(component => component.TargetItem, item));
+    }
+
+    private static Task ClickAsync(IRenderedComponent<RemotePinShareModal> dialog, string text)
+        => dialog.InvokeAsync(() => dialog.FindComponents<Button>().Single(button => button.Instance.Text == text).Find("button").Click());
+
+    private static string? CopyValue(IRenderedComponent<RemotePinShareModal> dialog, string label)
+        => dialog.FindComponents<CopyableMonoValue>().Single(value => value.Instance.AriaLabel == label).Instance.Value;
 
     private static RemotePinShareService CreateShareService(
         Uri nodeBaseAddress,

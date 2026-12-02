@@ -84,6 +84,18 @@ Important configuration:
 - `IPFS_NODE_API_URL` overrides the engine API bind URL.
 - `src/CanDoItAll.IPFS.NodeControl/appsettings.json` contains NodeControl defaults.
 
+### Review and share pinned content
+
+In **Files**, open a file's details to view its CID, path and gateway link. The copy
+icon beside an identifier copies its complete value, even when the display is shortened.
+
+Use **Share** to choose a receiver. **Check receiver** verifies its node before live
+delivery. **Prepare offline export** creates a request file for later delivery under
+the configured sender policy. On the receiving node, open **Pin requests** to import
+the file, inspect its sender, content and trust status, then accept or reject it.
+Expand **Connection and request details** for endpoint addresses, the request ID and
+timestamps.
+
 ## Containers
 
 The canonical Compose model is a loopback-only local development stack:

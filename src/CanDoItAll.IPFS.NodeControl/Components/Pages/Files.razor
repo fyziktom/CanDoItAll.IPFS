@@ -28,10 +28,10 @@
                              Value="@VisibleItems.Count.ToString("n0")"
                              TooltipText="Items visible in the current explorer view"
                              Tone="success" />
-                <CompactStat Label="path"
-                             Value="@Shorten(currentFolderSnapshot?.NormalizedPath ?? "Pinned roots", 24)"
-                             TooltipText="@(currentFolderSnapshot?.NormalizedPath ?? "Pinned roots")"
-                             Tone="neutral" />
+                @if (currentFolderSnapshot is not null) {
+                    <CopyableMonoValue Value="@currentFolderSnapshot.NormalizedPath"
+                                       AriaLabel="Copy current folder path" title="@currentFolderSnapshot.NormalizedPath" data-testid="files-current-path" />
+                }
             </Stats>
             <Actions>
                 <Button Text="Back / Up"
@@ -99,8 +99,7 @@
                                     OnOpenBreadcrumb="HandleBreadcrumbOpenAsync"
                                     OnSelectItem="SelectItemAsync"
                                     OnOpenItem="HandleItemDoubleClickAsync"
-                                    OnOpenContextMenu="HandleContextMenuRequestedAsync"
-                                    OnCopyTarget="CopyTextAsync" />
+                                    OnOpenContextMenu="HandleContextMenuRequestedAsync" />
             </Stack>
 
             @if (showPreviewPane)
@@ -115,7 +114,6 @@
                                    InspectPathChanged="HandleInspectPathChanged"
                                    OpenUrl="@(previewSnapshot is not null && !previewSnapshot.IsDirectory ? BuildFileContentUrl(previewSnapshot.Target, previewSnapshot.DisplayName, download: false) : null)"
                                    DownloadUrl="@(CanDownloadSelection ? BuildFileContentUrl(previewSnapshot!.Target, previewSnapshot.DisplayName, download: true) : null)"
-                                   OnCopyTarget="CopyTextAsync"
                                    OnShare="OpenShareFromPreview"
                                    OnOpenFolder="OpenPreviewFolderAsync"
                                    OnOpenDetails="OpenSelectedFileDetailsAsync"
@@ -188,7 +186,6 @@
                   IsBusy="@isBusy"
                   DeleteImmediately="@unpinDeleteImmediately"
                   DeleteImmediatelyChanged="HandleUnpinDeleteImmediatelyChanged"
-                  OnCopyTarget="CopyTextAsync"
                   OnClose="CloseUnpinModal"
                   OnConfirm="ConfirmUnpinAsync" />
 
@@ -220,7 +217,6 @@
 <FilesDetailDialog Snapshot="@detailSnapshot"
                    OpenUrl="@(detailSnapshot is not null ? BuildFileContentUrl(detailSnapshot.Target, detailSnapshot.DisplayName, download: false) : null)"
                    DownloadUrl="@(detailSnapshot is not null ? BuildFileContentUrl(detailSnapshot.Target, detailSnapshot.DisplayName, download: true) : null)"
-                   OnCopyTarget="CopyTextAsync"
                    OnClose="CloseDetailModal" />
 
 <FilesTopologyDialog Snapshot="@topologySnapshot"

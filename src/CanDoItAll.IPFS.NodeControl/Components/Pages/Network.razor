@@ -202,16 +202,10 @@
                                         else
                                         {
                                             <Stack Gap="0.65rem" class="min-w-0 break-words">
-                                                @foreach (var peer in snapshot!.BootstrapPeers.Take(4))
+                                                @foreach (var peer in snapshot!.BootstrapPeers)
                                                 {
-                                                    <SelectionListItem Title="@Shorten(peer, 34)"
-                                                                       Eyebrow="Bootstrap"
-                                                                       Meta="Peer"
-                                                                       Summary="@peer">
-                                                        <Status>
-                                                            <StatusBadge Text="Entry" Tone="warning" />
-                                                        </Status>
-                                                    </SelectionListItem>
+                                                    <CopyableMonoValue Value="@peer" Truncate="false"
+                                                                       AriaLabel="Copy bootstrap multiaddress" title="@peer" data-testid="network-bootstrap-address" />
                                                 }
                                             </Stack>
                                         }
@@ -273,11 +267,11 @@
 
                             @if (dhtPeerResult is not null)
                             {
+                                <FormField Text="Peer ID">
+                                    <CopyableMonoValue Value="@dhtPeerResult.Id" Truncate="false"
+                                                       AriaLabel="Copy DHT peer ID" title="@dhtPeerResult.Id" data-testid="network-dht-peer" />
+                                </FormField>
                                 <CompactStatStrip>
-                                    <CompactStat Label="peer"
-                                                 Value="@Shorten(dhtPeerResult.Id, 24)"
-                                                 TooltipText="@dhtPeerResult.Id"
-                                                 Tone="info" />
                                     <CompactStat Label="agent"
                                                  Value="@dhtPeerResult.AgentVersion"
                                                  Tone="success" />
@@ -285,6 +279,10 @@
                                                  Value="@dhtPeerResult.Addresses.Count.ToString("n0")"
                                                  Tone="warning" />
                                 </CompactStatStrip>
+                                @foreach (var address in dhtPeerResult.Addresses) {
+                                    <CopyableMonoValue Value="@address" Truncate="false"
+                                                       AriaLabel="Copy DHT peer address" title="@address" />
+                                }
                             }
 
                             @if (providerResults.Count > 0)
@@ -292,13 +290,17 @@
                                 <Stack Gap="0.65rem" class="min-w-0 break-words">
                                     @foreach (var provider in providerResults)
                                     {
-                                        <SelectionListItem Title="@Shorten(provider.Id, 20)"
-                                                           Eyebrow="Provider"
-                                                           Meta="@provider.AgentVersion"
-                                                           Summary="@provider.ConnectedAddress">
-                                            <Status>
-                                                <StatusBadge Text="Provider" Tone="info" />
-                                            </Status>
+                                        <SelectionListItem Title="Provider" Meta="@provider.AgentVersion">
+                                            <ChildContent>
+                                                <Stack GapScale="LayoutGap.Small">
+                                                    <CopyableMonoValue Value="@provider.Id" Truncate="false"
+                                                                       AriaLabel="Copy provider peer ID" title="@provider.Id" />
+                                                    @if (!string.IsNullOrWhiteSpace(provider.ConnectedAddress)) {
+                                                        <CopyableMonoValue Value="@provider.ConnectedAddress" Truncate="false"
+                                                                           AriaLabel="Copy provider address" title="@provider.ConnectedAddress" />
+                                                    }
+                                                </Stack>
+                                            </ChildContent>
                                         </SelectionListItem>
                                     }
                                 </Stack>
@@ -355,13 +357,11 @@
                                     <Stack Gap="0.65rem" class="min-w-0 break-words">
                                         @foreach (var peer in pubSubPeers)
                                         {
-                                            <SelectionListItem Title="@Shorten(peer.Id, 20)"
-                                                               Eyebrow="PubSub peer"
-                                                               Meta="@peer.AgentVersion"
-                                                               Summary="@peer.ProtocolVersion">
-                                                <Status>
-                                                    <StatusBadge Text="Topic peer" Tone="success" />
-                                                </Status>
+                                            <SelectionListItem Title="Topic peer" Meta="@peer.AgentVersion" Summary="@peer.ProtocolVersion">
+                                                <ChildContent>
+                                                    <CopyableMonoValue Value="@peer.Id" Truncate="false"
+                                                                       AriaLabel="Copy topic peer ID" title="@peer.Id" />
+                                                </ChildContent>
                                             </SelectionListItem>
                                         }
                                     </Stack>
@@ -382,11 +382,14 @@
                                         {
                                             <SelectionListItem Title="@message.Topic"
                                                                Eyebrow="@message.Timestamp.ToLocalTime().ToString("u")"
-                                                               Meta="@message.Sender"
                                                                Summary="@message.Payload">
                                                 <Status>
                                                     <StatusBadge Text="Live" Tone="info" />
                                                 </Status>
+                                                <ChildContent>
+                                                    <CopyableMonoValue Value="@message.Sender" Truncate="false"
+                                                                       AriaLabel="Copy sender peer ID" title="@message.Sender" />
+                                                </ChildContent>
                                             </SelectionListItem>
                                         }
                                     </Stack>

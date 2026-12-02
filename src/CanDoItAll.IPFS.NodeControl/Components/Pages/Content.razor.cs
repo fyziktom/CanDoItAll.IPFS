@@ -351,12 +351,6 @@ public partial class Content
         return Task.CompletedTask;
     }
 
-    private Task HandleEmptyDirectoryCidChanged(string? value)
-    {
-        emptyDirectoryCid = value ?? string.Empty;
-        return Task.CompletedTask;
-    }
-
     private Task HandleDagRequestChanged(string? value)
     {
         dagRequest = value ?? string.Empty;

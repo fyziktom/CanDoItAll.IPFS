@@ -16,15 +16,11 @@
                     Description="Endpoint, config, and maintenance controls."
                     Compact="true">
             <Stats>
-                <CompactStat Label="target"
-                             Value="@Shorten(editModel.BaseUrl, 24)"
-                             TooltipText="@editModel.BaseUrl"
-                             Tone="info" />
                 <CompactStat Label="api path"
                              Value="@editModel.ApiPath"
                              Tone="neutral" />
                 <CompactStat Label="timeout"
-                             Value="@($"{editModel.TimeoutSeconds}s")"
+                             Value="@($"{NodeSessionState.CurrentSettings.TimeoutSeconds}s")"
                              Tone="warning" />
                 <CompactStat Text="@maintenanceCapability.Status"
                              TooltipText="@maintenanceCapability.Detail"
@@ -127,14 +123,14 @@
                             </FormSection>
 
                             <Stack Gap="1rem">
-                                <SectionCard Title="Session copy" Description="The browser copy hydrates this shell on startup.">
+                                <SectionCard Title="Current session">
+                                    <FormField Text="Node URL">
+                                        <CopyableMonoValue Value="@NodeSessionState.CurrentSettings.BaseUrl" Truncate="false"
+                                                           AriaLabel="Copy current node URL" title="@NodeSessionState.CurrentSettings.BaseUrl" data-testid="settings-node-url" />
+                                    </FormField>
                                     <CompactStatStrip>
-                                        <CompactStat Label="target"
-                                                     Value="@Shorten(editModel.BaseUrl, 18)"
-                                                     TooltipText="@editModel.BaseUrl"
-                                                     Tone="info" />
                                         <CompactStat Label="timeout"
-                                                     Value="@($"{editModel.TimeoutSeconds}s")"
+                                                     Value="@($"{NodeSessionState.CurrentSettings.TimeoutSeconds}s")"
                                                      Tone="warning" />
                                     </CompactStatStrip>
                                 </SectionCard>

@@ -4,78 +4,93 @@
         Eyebrow="Pin request"
         Title="@Request.Request.Content.DisplayName"
         Subtitle="@GetCardSummary(Request)"
-        Size="@(ModalSize.Wide)"
+        Size="ModalSize.Medium" DenseChrome="true"
         OnClose="OnClose">
     <HeaderActions>
         <StatusBadge Tone="@GetStateTone(Request.State)" Text="@Request.State.ToString()" />
     </HeaderActions>
 
     <ChildContent>
-        @if (!string.IsNullOrWhiteSpace(GetSecurityCalloutMessage(Request)))
-        {
-            <Alert AlertStyle="@GetSecurityStyle(Request.SecurityDisposition)">
-                <strong>@GetSecurityHeading(Request)</strong>
-                <p>@GetSecurityCalloutMessage(Request)</p>
-            </Alert>
-        }
+        <Stack Gap="1rem">
+            @if (GetSecurityCalloutMessage(Request) is { Length: > 0 } securityMessage)
+            {
+                <Alert AlertStyle="@GetSecurityStyle(Request.SecurityDisposition)">
+                    <strong>@GetSecurityHeading(Request)</strong>
+                    <p>@securityMessage</p>
+                </Alert>
+            }
+            @if (!string.IsNullOrWhiteSpace(Request.ResponseMessage))
+            {
+                <Alert AlertStyle="@GetStateStyle(Request.State)">
+                    <strong>@GetResultHeading(Request.State)</strong>
+                    <p>@Request.ResponseMessage</p>
+                </Alert>
+            }
 
-        @if (!string.IsNullOrWhiteSpace(Request.ResponseMessage))
-        {
-            <Alert AlertStyle="@GetStateStyle(Request.State)">
-                <strong>@GetResultHeading(Request.State)</strong>
-                <p>@Request.ResponseMessage</p>
-            </Alert>
-        }
+            <Grid ColumnsLg="2" AlignItems="AlignItems.Start" Gap="LayoutGap.Large">
+                <section aria-label="Content">
+                    <h3 class="pin-review-heading">Content</h3>
+                    <dl class="pin-review-fields">
+                        <PinRequestField Label="Size" Value="@FormatSize(Content.Size)" />
+                        @if (Content.IsDirectory)
+                        {
+                            <PinRequestField Label="Direct items" Value="@Content.ChildCount.ToString()" />
+                        }
+                        <PinRequestField Label="CID" Value="@Content.Cid" Copyable="true" />
+                        <PinRequestField Label="IPFS address" Value="@BuildIpfsAddress(Content.Cid)" Copyable="true" />
+                        @if (!string.Equals(Content.RequestedPath, BuildIpfsAddress(Content.Cid), StringComparison.Ordinal))
+                        {
+                            <PinRequestField Label="Requested path" Value="@Content.RequestedPath" Copyable="true" />
+                        }
+                    </dl>
+                </section>
+                <section aria-label="Sender">
+                    <h3 class="pin-review-heading">Sender</h3>
+                    <dl class="pin-review-fields">
+                        <PinRequestField Label="Node" Value="@Sender.Label" />
+                        <PinRequestField Label="Peer ID" Value="@Sender.PeerId" Copyable="true" />
+                        <PinRequestField Label="Peer address" Value="@Sender.Addresses.FirstOrDefault(address => !string.IsNullOrWhiteSpace(address))" Copyable="true" />
+                    </dl>
+                </section>
+            </Grid>
 
-        <Grid ColumnsLg="2" AlignItems="AlignItems.Start">
-            <ActionReviewPanel Title="Content" Eyebrow="" Icon="description" Items="@ContentFacts">
-                <Stack Gap="0.65rem">
-                    <Stack Gap="0.25rem">
-                        <TextBlock TextStyle="TextStyle.Caption" Value="CID" />
-                        <InlineActions>
-                            <code class="min-w-0 max-w-full break-all whitespace-normal" title="@Request.Request.Content.Cid">@FormatCompactId(Request.Request.Content.Cid)</code>
-                            <Button Text="Copy" Size="ButtonSize.Small" Variant="Variant.Text"
-                                    Click='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(Request.Request.Content.Cid, "CID")))' />
-                        </InlineActions>
-                    </Stack>
+            @if (!string.IsNullOrWhiteSpace(Request.Request.Note))
+            {
+                <section aria-label="Sender note">
+                    <h3 class="pin-review-heading">Sender note</h3>
+                    <p class="whitespace-pre-wrap break-words">@Request.Request.Note</p>
+                </section>
+            }
 
-                    <Stack Gap="0.25rem">
-                        <TextBlock TextStyle="TextStyle.Caption" Value="IPFS address" />
-                        <InlineActions>
-                            <code class="min-w-0 max-w-full break-all whitespace-normal" title="@BuildIpfsAddress(Request.Request.Content.Cid)">@BuildIpfsAddress(Request.Request.Content.Cid)</code>
-                            <Button Text="Copy" Size="ButtonSize.Small" Variant="Variant.Text"
-                                    Click='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(BuildIpfsAddress(Request.Request.Content.Cid), "IPFS address")))' />
-                        </InlineActions>
-                    </Stack>
-                </Stack>
-            </ActionReviewPanel>
-
-            <ActionReviewPanel Title="Sender" Eyebrow="" Icon="hub" Items="@SenderFacts">
-                <Stack Gap="0.65rem">
-                    <Stack Gap="0.25rem">
-                        <TextBlock TextStyle="TextStyle.Caption" Value="Sender ID" />
-                        <InlineActions>
-                            <code class="min-w-0 max-w-full break-all whitespace-normal" title="@Request.Request.Sender.PeerId">@FormatCompactId(Request.Request.Sender.PeerId)</code>
-                            <Button Text="Copy" Size="ButtonSize.Small" Variant="Variant.Text"
-                                    Click='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(Request.Request.Sender.PeerId, "Sender ID")))' />
-                        </InlineActions>
-                    </Stack>
-
-                    <Stack Gap="0.25rem">
-                        <TextBlock TextStyle="TextStyle.Caption" Value="Primary address" />
-                        <InlineActions>
-                            <code class="min-w-0 max-w-full break-all whitespace-normal" title="@GetPrimarySenderAddress(Request)">@GetPrimarySenderAddress(Request)</code>
-                            <Button Text="Copy" Size="ButtonSize.Small" Variant="Variant.Text"
-                                    Click='@(() => OnCopy.InvokeAsync(new PinRequestCopyRequest(GetPrimarySenderAddress(Request), "Sender address")))' />
-                        </InlineActions>
-                    </Stack>
-                </Stack>
-            </ActionReviewPanel>
-        </Grid>
-
-        <Stack Gap="0.25rem">
-            <TextBlock TextStyle="TextStyle.Caption" Value="Note" />
-            <p>@(string.IsNullOrWhiteSpace(Request.Request.Note) ? "No note supplied." : Request.Request.Note)</p>
+            <details class="pin-request-audit">
+                <summary>Connection and request details</summary>
+                <Grid ColumnsLg="2" AlignItems="AlignItems.Start" Gap="LayoutGap.Large">
+                    <dl class="pin-review-fields">
+                        <PinRequestField Label="Control app URL" Value="@Sender.ControlAppUrl" Copyable="true" />
+                        <PinRequestField Label="Node API URL" Value="@Sender.NodeBaseUrl" Copyable="true" />
+                        @foreach (var address in Sender.Addresses.Where(address => !string.IsNullOrWhiteSpace(address)).Skip(1))
+                        {
+                            <PinRequestField Label="Peer address" Value="@address" Copyable="true" />
+                        }
+                        <PinRequestField Label="Envelope" Value="@GetEnvelopeLabel(Request.Request)" />
+                        <PinRequestField Label="Trust" Value="@GetSecurityLabel(Request)" />
+                        @if (!string.IsNullOrWhiteSpace(Request.Request.KeyId))
+                        {
+                            <PinRequestField Label="Key ID" Value="@Request.Request.KeyId" Copyable="true" />
+                        }
+                    </dl>
+                    <dl class="pin-review-fields">
+                        <PinRequestField Label="Request ID" Value="@Request.Request.RequestId" Copyable="true" />
+                        <PinRequestField Label="Requested" Value="@FormatTimestamp(Request.Request.RequestedAtUtc)" />
+                        <PinRequestField Label="Received" Value="@FormatTimestamp(Request.ReceivedAtUtc)" />
+                        @if (Request.RespondedAtUtc is { } responded)
+                        {
+                            <PinRequestField Label="Updated" Value="@FormatTimestamp(responded)" />
+                        }
+                        <PinRequestField Label="Expires" Value="@(Request.Request.ExpiresAtUtc is { } expires ? FormatTimestamp(expires) : "No expiry")" />
+                    </dl>
+                </Grid>
+            </details>
         </Stack>
     </ChildContent>
 
@@ -103,31 +118,12 @@
 </Dialog>
 
 @code {
-    private IReadOnlyList<ActionReviewFact> ContentFacts => [
-        new("Type", GetContentLabel(Request.Request.Content)),
-        new("Size", FormatSize(Request.Request.Content.Size)),
-        new("Direct items", Request.Request.Content.ChildCount.ToString()),
-        new("Requested path", Request.Request.Content.RequestedPath)
-    ];
-
-    private IReadOnlyList<ActionReviewFact> SenderFacts => [
-        new("Origin", GetSenderOrigin(Request)),
-        new("Requested", FormatTimestamp(Request.Request.RequestedAtUtc)),
-        new("Received", FormatTimestamp(Request.ReceivedAtUtc)),
-        new("Updated", Request.RespondedAtUtc.HasValue ? FormatTimestamp(Request.RespondedAtUtc.Value) : "Waiting"),
-        new("Envelope", GetEnvelopeLabel(Request.Request)),
-        new("Trust", GetSecurityLabel(Request)),
-        new("Control app", Request.Request.Sender.ControlAppUrl),
-        new("Sender node API", Request.Request.Sender.NodeBaseUrl),
-        new("Key ID", string.IsNullOrWhiteSpace(Request.Request.KeyId) ? "Compatibility" : Request.Request.KeyId),
-        new("Expires", Request.Request.ExpiresAtUtc.HasValue ? FormatTimestamp(Request.Request.ExpiresAtUtc.Value) : "No expiry")
-    ];
+    private RemotePinContentSnapshot Content => Request.Request.Content;
+    private RemotePinSenderSnapshot Sender => Request.Request.Sender;
 
     [Parameter] public EventCallback<string> OnAccept { get; set; }
 
     [Parameter] public EventCallback OnClose { get; set; }
-
-    [Parameter] public EventCallback<PinRequestCopyRequest> OnCopy { get; set; }
 
     [Parameter] public EventCallback<string> OnReject { get; set; }
 

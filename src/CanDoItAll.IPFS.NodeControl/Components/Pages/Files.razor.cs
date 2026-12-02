@@ -388,30 +388,6 @@ public partial class Files : IDisposable
     private void TogglePreviewPane()
         => showPreviewPane = !showPreviewPane;
 
-    private async Task CopyTextAsync(string value)
-    {
-        try
-        {
-            await JSRuntime.InvokeVoidAsync("filesExplorer.copyText", value);
-            NotificationService.Notify(new NotificationMessage
-            {
-                Severity = NotificationSeverity.Info,
-                Summary = "Copied",
-                Detail = value
-            });
-        }
-        catch (Exception ex)
-        {
-            Logger.LogError(ex, "Copy action failed in the file explorer.");
-            NotificationService.Notify(new NotificationMessage
-            {
-                Severity = NotificationSeverity.Error,
-                Summary = "Copy failed",
-                Detail = ex.Message
-            });
-        }
-    }
-
     private async Task TogglePreviewPinAsync()
     {
         if (previewSnapshot is null)
@@ -827,9 +803,6 @@ public partial class Files : IDisposable
             ? ResolveDisplayName(snapshot.NormalizedPath, snapshot.Current.ResolvedId)
             : label;
     }
-
-    private static string Shorten(string? value, int limit)
-        => FilesUiText.Shorten(value, limit);
 
     private string BuildFileContentUrl(string target, string displayName, bool download)
     {
