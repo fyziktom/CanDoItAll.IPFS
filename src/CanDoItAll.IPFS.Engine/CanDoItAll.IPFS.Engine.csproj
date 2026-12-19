@@ -13,7 +13,7 @@
 		<DebugType>portable</DebugType>
 
 		<AssemblyVersion>0.42.0.0</AssemblyVersion>
-		<Version>0.42.0</Version>
+		<Version>0.42.1</Version>
 
 		<!-- Nuget specs -->
 		<PackageId>CanDoItAll.IPFS.Engine</PackageId>

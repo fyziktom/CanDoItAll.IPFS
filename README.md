@@ -136,7 +136,7 @@ Tags named `v<version>` additionally publish the immutable semantic version tag.
 
 ## Packaging And Releases
 
-Client, Core and Engine share the committed package version `0.42.0`. Build the
+Client, Core and Engine share the committed package version `0.42.1`. Build the
 candidate at that version from a reviewed checkout with the repository packaging tool:
 
 ```powershell

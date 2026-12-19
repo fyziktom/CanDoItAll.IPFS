@@ -72,7 +72,7 @@ The entry point exposes focused clients for:
 The client implements the shared `ICoreApi` contract from
 `CanDoItAll.IPFS.Core`. The HTTP surface is intentionally capability-based:
 operations unavailable from the current server API throw
-`NotSupportedException`. At version 0.42.0 this includes generic ping, remote
+`NotSupportedException`. At version 0.42.1 this includes generic ping, remote
 bitswap fetch, DHT provide/value-store operations, key import/export, binary
 or stream pub/sub publishing, and persistent swarm address filters.
 

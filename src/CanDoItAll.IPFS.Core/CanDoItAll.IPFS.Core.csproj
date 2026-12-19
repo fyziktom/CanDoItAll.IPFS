@@ -10,7 +10,7 @@
     <DocumentationFile>bin\$(Configuration)\$(TargetFramework)\$(AssemblyName).xml</DocumentationFile>
 
     <AssemblyVersion>0.42.0.0</AssemblyVersion>
-    <Version>0.42.0</Version>
+    <Version>0.42.1</Version>
 
     <PackageId>CanDoItAll.IPFS.Core</PackageId>
     <Authors>fyziktom</Authors>
