@@ -5,7 +5,7 @@
 [![Client downloads](https://img.shields.io/nuget/dt/CanDoItAll.IPFS.Client.svg?logo=nuget&label=Client%20downloads)](https://www.nuget.org/packages/CanDoItAll.IPFS.Client)
 [![Engine version](https://img.shields.io/nuget/v/CanDoItAll.IPFS.Engine.svg?logo=nuget&label=Engine)](https://www.nuget.org/packages/CanDoItAll.IPFS.Engine)
 [![Engine downloads](https://img.shields.io/nuget/dt/CanDoItAll.IPFS.Engine.svg?logo=nuget&label=Engine%20downloads)](https://www.nuget.org/packages/CanDoItAll.IPFS.Engine)
-[![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/download/dotnet/10.0)
+[![.NET 11](https://img.shields.io/badge/.NET-11.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/download/dotnet/11.0)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 `CanDoItAll.IPFS` provides an embedded IPFS engine, reusable IPFS contracts, a typed
@@ -47,7 +47,7 @@ its own when implementing a protocol adapter or sharing CID and address types.
 
 ## Requirements
 
-- .NET SDK `10.0.403`, with compatible patch roll-forward as pinned by `global.json`.
+- .NET SDK `11.0.101`, with compatible patch roll-forward as pinned by `global.json`.
 - Access to [nuget.org](https://www.nuget.org/) for package restore.
 - Docker Desktop or a compatible Docker Engine for container validation and local
   container workflows.
@@ -70,12 +70,12 @@ Set a development passphrase and node repository path in the shell that starts t
 ```powershell
 $env:IPFS_PASS = "Choose-A-Strong-Local-Passphrase"
 $env:IPFS_PATH = "C:\ipfs-data\local-node"
-dotnet run --project .\src\CanDoItAll.IPFS.NodeControl\CanDoItAll.IPFS.NodeControl.csproj --framework net10.0
+dotnet run --project .\src\CanDoItAll.IPFS.NodeControl\CanDoItAll.IPFS.NodeControl.csproj --framework net11.0
 ```
 
 The control app can connect to a configured remote endpoint or start the local engine
 when the configured target resolves to this machine and no node is listening.
-On Windows, use `--framework net10.0-windows` to run the desktop/tray variant.
+On Windows, use `--framework net11.0-windows` to run the desktop/tray variant.
 
 Important configuration:
 
@@ -136,7 +136,7 @@ Tags named `v<version>` additionally publish the immutable semantic version tag.
 
 ## Packaging And Releases
 
-Client, Core and Engine share the committed package version `0.42.1`. Build the
+Client, Core and Engine share the committed package version `0.43.0`. Build the
 candidate at that version from a reviewed checkout with the repository packaging tool:
 
 ```powershell

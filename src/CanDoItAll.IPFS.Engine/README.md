@@ -1,6 +1,6 @@
 # CanDoItAll.IPFS.Engine
 
-Embed an IPFS node in a .NET 10 application to add, pin and retrieve
+Embed an IPFS node in a .NET 11 application to add, pin and retrieve
 content by CID. The engine implements the Core API in-process and includes
 an ASP.NET Core HTTP host. Applications that connect to an existing node
 can install [CanDoItAll.IPFS.Client](https://www.nuget.org/packages/CanDoItAll.IPFS.Client).
@@ -11,7 +11,7 @@ can install [CanDoItAll.IPFS.Client](https://www.nuget.org/packages/CanDoItAll.I
 dotnet add package CanDoItAll.IPFS.Engine
 ```
 
-The package depends on `CanDoItAll.IPFS.Core` and the .NET 10 ASP.NET Core
+The package depends on `CanDoItAll.IPFS.Core` and the .NET 11 ASP.NET Core
 shared framework. A framework-dependent deployment needs the ASP.NET Core
 Runtime on its host.
 

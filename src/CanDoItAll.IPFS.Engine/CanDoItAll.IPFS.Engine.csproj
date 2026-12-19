@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<RuntimeIdentifiers>win-x64;linux-x64;linux-arm</RuntimeIdentifiers>
 		<OutputType>Exe</OutputType>
 		<AssemblyName>CanDoItAll.IPFS.Engine</AssemblyName>
@@ -13,13 +13,13 @@
 		<DebugType>portable</DebugType>
 
 		<AssemblyVersion>0.42.0.0</AssemblyVersion>
-		<Version>0.42.1</Version>
+		<Version>0.43.0</Version>
 
 		<!-- Nuget specs -->
 		<PackageId>CanDoItAll.IPFS.Engine</PackageId>
 		<Authors>fyziktom</Authors>
 		<Title>CanDoItAll IPFS Engine</Title>
-		<Description>Embed an IPFS node in .NET 10 to store, pin and retrieve content by CID, connect to peers, and expose the node API through ASP.NET Core.</Description>
+		<Description>Embed an IPFS node in .NET 11 to store, pin and retrieve content by CID, connect to peers, and expose the node API through ASP.NET Core.</Description>
 		<PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<PackageIcon>package-icon.png</PackageIcon>
@@ -61,20 +61,20 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="10.0.16" />
+		<PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="11.0.1" />
 		<PackageReference Include="Common.Logging" Version="3.4.1" />
 		<PackageReference Include="Common.Logging.Core" Version="3.4.1" />
-		<PackageReference Include="Google.Protobuf" Version="3.36.2" />
+		<PackageReference Include="Google.Protobuf" Version="3.37.1" />
 		<PackageReference Include="Grpc.Tools" Version="2.86.0" PrivateAssets="All" />
-		<PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.404" PrivateAssets="All" />
-		<PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.12.1" PrivateAssets="All" />
+		<PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101" PrivateAssets="All" />
+		<PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.13.4" PrivateAssets="All" />
 		<PackageReference Include="Microsoft.OpenApi" Version="3.11.1" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
 		<PackageReference Include="Nito.AsyncEx" Version="5.1.2" />
 		<PackageReference Include="Nito.AsyncEx.Coordination" Version="5.1.2" />
 		<PackageReference Include="PeterO.Cbor" Version="4.5.5" />
 		<PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
-		<PackageReference Include="protobuf-net" Version="3.4.51" />
+		<PackageReference Include="protobuf-net" Version="3.4.68" />
 		<PackageReference Include="semver" Version="3.0.0" />
 		<PackageReference Include="SharpZipLib" Version="1.4.2" />
 		<PackageReference Include="SimpleBase" Version="5.6.4" />

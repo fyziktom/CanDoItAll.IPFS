@@ -16,7 +16,7 @@ internal sealed record RepoAppDescriptor(
 internal static class DesktopAppProcessUtilities
 {
     private static readonly string[] CandidateConfigurations = ["Debug", "Release"];
-    private static readonly string[] CandidateTargetFrameworks = ["net10.0-windows", "net10.0"];
+    private static readonly string[] CandidateTargetFrameworks = ["net11.0-windows", "net11.0"];
     private static readonly string[] CandidatePublishedSubdirectories = ["", "node", "engine"];
 
     public static string? FindRepoRoot(string? startPath = null)

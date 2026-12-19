@@ -124,7 +124,7 @@ $packageCopyright = (
     'Copyright (c) 2026 fyziktom. Portions copyright (c) 2018 Richard Schneider.'
 )
 $upstreamRepositoryUrl = 'https://github.com/richardschneider/'
-$expectedTargetFramework = 'net10.0'
+$expectedTargetFramework = 'net11.0'
 
 $packages = @(
     Get-ChildItem -LiteralPath $packagePath -File -Filter '*.nupkg' |

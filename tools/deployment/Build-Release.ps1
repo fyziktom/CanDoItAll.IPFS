@@ -39,19 +39,19 @@ function Get-TargetDefinitions {
     @{
         'win-x64' = @{
             RuntimeIdentifier = 'win-x64'
-            NodeControlFramework = 'net10.0-windows'
+            NodeControlFramework = 'net11.0-windows'
             Platform = 'windows'
             ArchiveExtension = '.zip'
         }
         'linux-x64' = @{
             RuntimeIdentifier = 'linux-x64'
-            NodeControlFramework = 'net10.0'
+            NodeControlFramework = 'net11.0'
             Platform = 'linux'
             ArchiveExtension = '.tar.gz'
         }
         'linux-arm' = @{
             RuntimeIdentifier = 'linux-arm'
-            NodeControlFramework = 'net10.0'
+            NodeControlFramework = 'net11.0'
             Platform = 'linux'
             ArchiveExtension = '.tar.gz'
         }
@@ -188,7 +188,7 @@ function Copy-WindowsFrameworkAssets {
 
     Invoke-DotNetPublish `
         -ProjectPath $NodeControlProject `
-        -Framework 'net10.0' `
+        -Framework 'net11.0' `
         -RuntimeIdentifier $RuntimeIdentifier `
         -PublishDirectory $assetPublishRoot `
         -ArtifactsRoot $ArtifactsRoot
@@ -296,7 +296,7 @@ foreach ($targetName in $Target) {
         -ArtifactsRoot $targetArtifactsRoot
     Invoke-DotNetPublish `
         -ProjectPath $engineProject `
-        -Framework 'net10.0' `
+        -Framework 'net11.0' `
         -RuntimeIdentifier $definition.RuntimeIdentifier `
         -PublishDirectory $enginePublishRoot `
         -ArtifactsRoot $targetArtifactsRoot

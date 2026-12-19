@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <AssemblyName>CanDoItAll.IPFS.Core</AssemblyName>
     <RootNamespace>CanDoItAll.IPFS.Core</RootNamespace>
     <IsPackable>true</IsPackable>
@@ -10,7 +10,7 @@
     <DocumentationFile>bin\$(Configuration)\$(TargetFramework)\$(AssemblyName).xml</DocumentationFile>
 
     <AssemblyVersion>0.42.0.0</AssemblyVersion>
-    <Version>0.42.1</Version>
+    <Version>0.43.0</Version>
 
     <PackageId>CanDoItAll.IPFS.Core</PackageId>
     <Authors>fyziktom</Authors>
@@ -33,8 +33,8 @@
 
   <ItemGroup>
     <PackageReference Include="Common.Logging" Version="3.4.1" />
-    <PackageReference Include="Google.Protobuf" Version="3.36.2" />
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.404" PrivateAssets="All" />
+    <PackageReference Include="Google.Protobuf" Version="3.37.1" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101" PrivateAssets="All" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
     <PackageReference Include="SimpleBase" Version="5.6.4" />

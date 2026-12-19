@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <AssemblyName>CanDoItAll.IPFS.Client</AssemblyName>
     <RootNamespace>CanDoItAll.IPFS.Client</RootNamespace>
     <IsPackable>true</IsPackable>
@@ -12,12 +12,12 @@
     <DebugType>portable</DebugType>
 
     <AssemblyVersion>0.42.0.0</AssemblyVersion>
-    <Version>0.42.1</Version>
+    <Version>0.43.0</Version>
 
     <PackageId>CanDoItAll.IPFS.Client</PackageId>
     <Authors>fyziktom</Authors>
     <Title>CanDoItAll IPFS Client</Title>
-    <Description>Asynchronous .NET 10 HTTP client for the CanDoItAll IPFS node API. Add and retrieve files by CID, manage pins, and query node and peer information.</Description>
+    <Description>Asynchronous .NET 11 HTTP client for the CanDoItAll IPFS node API. Add and retrieve files by CID, manage pins, and query node and peer information.</Description>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>package-icon.png</PackageIcon>
@@ -34,7 +34,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.404" PrivateAssets="All" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101" PrivateAssets="All" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
 
