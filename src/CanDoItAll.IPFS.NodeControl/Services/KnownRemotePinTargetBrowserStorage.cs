@@ -1,4 +1,5 @@
 using System.Text.Json;
+using CanDoItAll.Components.BaseLib;
 using CanDoItAll.IPFS.NodeControl.Models;
 using Microsoft.JSInterop;
 
@@ -10,7 +11,7 @@ public sealed class KnownRemotePinTargetBrowserStorage(IJSRuntime jsRuntime)
 
     public async Task<IReadOnlyList<KnownRemotePinTarget>> LoadAsync()
     {
-        var json = await jsRuntime.InvokeAsync<string?>("ipfsNodeControlSettingsStorage.get", StorageKey);
+        var json = await BrowserInterop.InvokeAsync<string?>(jsRuntime, "ipfsNodeControlSettingsStorage.get", StorageKey);
         if (string.IsNullOrWhiteSpace(json))
         {
             return [];
@@ -43,7 +44,7 @@ public sealed class KnownRemotePinTargetBrowserStorage(IJSRuntime jsRuntime)
             .ToList();
 
         var json = JsonSerializer.Serialize(normalizedTargets);
-        return jsRuntime.InvokeVoidAsync("ipfsNodeControlSettingsStorage.set", StorageKey, json).AsTask();
+        return BrowserInterop.InvokeVoidAsync(jsRuntime, "ipfsNodeControlSettingsStorage.set", StorageKey, json).AsTask();
     }
 
     private static KnownRemotePinTarget Normalize(KnownRemotePinTarget? target)

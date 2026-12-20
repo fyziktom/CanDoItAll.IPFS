@@ -1,4 +1,5 @@
 using System.Text.Json;
+using CanDoItAll.Components.BaseLib;
 using CanDoItAll.IPFS.NodeControl.Models;
 using Microsoft.JSInterop;
 
@@ -10,7 +11,7 @@ public sealed class NodeSettingsBrowserStorage(IJSRuntime jsRuntime)
 
     public async Task<NodeConnectionSettings?> LoadAsync()
     {
-        var json = await jsRuntime.InvokeAsync<string?>("ipfsNodeControlSettingsStorage.get", StorageKey);
+        var json = await BrowserInterop.InvokeAsync<string?>(jsRuntime, "ipfsNodeControlSettingsStorage.get", StorageKey);
         if (string.IsNullOrWhiteSpace(json))
         {
             return null;
@@ -30,9 +31,9 @@ public sealed class NodeSettingsBrowserStorage(IJSRuntime jsRuntime)
     {
         var normalized = settings.Clone().Normalize();
         var json = JsonSerializer.Serialize(normalized);
-        return jsRuntime.InvokeVoidAsync("ipfsNodeControlSettingsStorage.set", StorageKey, json).AsTask();
+        return BrowserInterop.InvokeVoidAsync(jsRuntime, "ipfsNodeControlSettingsStorage.set", StorageKey, json).AsTask();
     }
 
     public Task ClearAsync()
-        => jsRuntime.InvokeVoidAsync("ipfsNodeControlSettingsStorage.remove", StorageKey).AsTask();
+        => BrowserInterop.InvokeVoidAsync(jsRuntime, "ipfsNodeControlSettingsStorage.remove", StorageKey).AsTask();
 }

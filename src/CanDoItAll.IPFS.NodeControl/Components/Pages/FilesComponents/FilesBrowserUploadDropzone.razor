@@ -62,7 +62,7 @@
         }
 
         dropZoneReference ??= DotNetObjectReference.Create(this);
-        await JSRuntime.InvokeVoidAsync("filesExplorer.initializeDropZone", dropZoneElement, dropZoneReference);
+        await BrowserInterop.InvokeVoidAsync(JSRuntime, "filesExplorer.initializeDropZone", dropZoneElement, dropZoneReference);
         initialized = true;
     }
 

@@ -157,6 +157,7 @@ public sealed class PinRequestUiTests
 
         private readonly SideMenuTestJsModule module = new();
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "BL0016", Justification = "Local delegation in a test double never calls a browser.")]
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
             => InvokeAsync<TValue>(identifier, CancellationToken.None, args);
 
@@ -183,6 +184,7 @@ public sealed class PinRequestUiTests
 
     private sealed class SideMenuTestJsModule : IJSObjectReference
     {
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "BL0016", Justification = "Local delegation in a test double never calls a browser.")]
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
             => InvokeAsync<TValue>(identifier, CancellationToken.None, args);
 

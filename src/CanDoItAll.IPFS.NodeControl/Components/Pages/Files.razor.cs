@@ -628,7 +628,7 @@ public partial class Files : IDisposable
                 ? "filesExplorer.pickFolderAndUpload"
                 : "filesExplorer.pickFilesAndUpload";
 
-            var uploaded = await JSRuntime.InvokeAsync<NodeFileSnapshot?>(
+            var uploaded = await BrowserInterop.InvokeAsync<NodeFileSnapshot?>(JSRuntime,
                 identifier,
                 new
                 {
