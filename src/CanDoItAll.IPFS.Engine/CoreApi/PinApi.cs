@@ -16,28 +16,17 @@ namespace Ipfs.Engine.CoreApi
     internal class PinApi : IPinApi
     {
         private readonly IpfsEngine ipfs;
-        private FileStore<Cid, Pin> store;
+        private readonly Lazy<FileStore<Cid, Pin>> store;
 
-        public PinApi(IpfsEngine ipfs)
-        {
+        public PinApi(IpfsEngine ipfs) {
             this.ipfs = ipfs;
+            store = new(() => new FileStore<Cid, Pin>(ipfs.Options, "pins", FileStore<Cid, Pin>.InitSerialize.Json) {
+                KeyToFileName = (cid) => cid.Hash.ToBase32(),
+                FileNameToKey = (key) => new MultiHash(key.FromBase32())
+            });
         }
 
-        private FileStore<Cid, Pin> Store
-        {
-            get
-            {
-                if (store == null)
-                {
-                    store = new FileStore<Cid, Pin>(ipfs.Options, "pins", FileStore<Cid, Pin>.InitSerialize.Json)
-                    {
-                        KeyToFileName = (cid) => cid.Hash.ToBase32(),
-                        FileNameToKey = (key) => new MultiHash(key.FromBase32())
-                    };
-                }
-                return store;
-            }
-        }
+        private FileStore<Cid, Pin> Store => store.Value;
 
         public async Task<IEnumerable<Cid>> AddAsync(string path, bool recursive = true, CancellationToken cancel = default)
         {

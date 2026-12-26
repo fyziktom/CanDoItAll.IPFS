@@ -19,6 +19,10 @@ namespace Ipfs.Server.HttpApi.V0
         /// <inheritdoc />
         public override void OnException(ExceptionContext context)
         {
+            if (context.HttpContext.Response.HasStarted) {
+                return;
+            }
+
             int statusCode = 500; // Internal Server Error
             string message = context.Exception.Message;
             string[] details = null;

@@ -116,6 +116,11 @@ and serialize writes from concurrent directory imports. All progress writes fini
 before the final record and HTTP response complete. Queued `Progress<T>` callbacks
 must not write to a response after its request has ended.
 
+Each engine initializes each block and pin store once. Concurrent files with the
+same chunks must use the same store lock even on the first directory import.
+If an operation fails after progress has started, the HTTP exception filter
+preserves the original failure and leaves the interrupted stream incomplete.
+
 `HttpUploadProgressTests` exercises the real HTTP host for default, enabled and disabled
 progress on single files and directory trees. Each case repeats uploads and verifies
 record ordering, CID readback and subsequent host health.

@@ -48,43 +48,27 @@ namespace Ipfs.Engine.CoreApi
         };
 
         private readonly IpfsEngine ipfs;
-        private IStore<Cid, DataBlock>? store;
+        private readonly Lazy<FileStore<Cid, DataBlock>> store;
 
-        public BlockApi(IpfsEngine ipfs)
-        {
+        public BlockApi(IpfsEngine ipfs) {
             this.ipfs = ipfs;
+            store = new(() => new FileStore<Cid, DataBlock>(ipfs.Options, "blocks") {
+                KeyToFileName = (cid) => cid.Hash.ToBase32(),
+                FileNameToKey = (key) => new MultiHash(key.FromBase32()),
+                Serialize = async (stream, _, block, cancel) => await stream.WriteAsync(block.DataBytes.AsMemory(0, block.DataBytes.Length), cancel).ConfigureAwait(false),
+                Deserialize = async (stream, cid, cancel) => {
+                    var block = new DataBlock {
+                        Id = cid,
+                        Size = stream.Length
+                    };
+                    block.DataBytes = new byte[block.Size];
+                    await stream.ReadExactlyAsync(block.DataBytes, cancel).ConfigureAwait(false);
+                    return block;
+                }
+            });
         }
 
-        public IStore<Cid, DataBlock> Store
-        {
-            get
-            {
-                if (store == null)
-                {
-                    store = new FileStore<Cid, DataBlock>(ipfs.Options, "blocks")
-                    {
-                        KeyToFileName = (cid) => cid.Hash.ToBase32(),
-                        FileNameToKey = (key) => new MultiHash(key.FromBase32()),
-                        Serialize = async (stream, _, block, cancel) => await stream.WriteAsync(block.DataBytes.AsMemory(0, block.DataBytes.Length), cancel).ConfigureAwait(false),
-                        Deserialize = async (stream, cid, cancel) =>
-                        {
-                            var block = new DataBlock
-                            {
-                                Id = cid,
-                                Size = stream.Length
-                            };
-                            block.DataBytes = new byte[block.Size];
-                            for (int i = 0, n; i < block.Size; i += n)
-                            {
-                                n = await stream.ReadAsync(block.DataBytes.AsMemory(i, (int)block.Size - i), cancel).ConfigureAwait(false);
-                            }
-                            return block;
-                        }
-                    };
-                }
-                return store;
-            }
-        }
+        public IStore<Cid, DataBlock> Store => store.Value;
 
         public async Task<IDataBlock> GetAsync(Cid id, CancellationToken cancel = default)
         {

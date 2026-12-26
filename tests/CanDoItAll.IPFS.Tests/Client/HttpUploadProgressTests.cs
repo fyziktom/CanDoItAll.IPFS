@@ -51,10 +51,14 @@ public sealed class HttpUploadProgressTests {
                 Assert.AreEqual(directory ? 2 : 1, progress.Count(record => record.Value<ulong>("Bytes") == (ulong)content.Length));
             }
 
-            string path = result.Value<string>("Hash")! + (directory ? "/nested/first.bin" : string.Empty);
-            using var download = await host.HttpClient.GetAsync("api/v0/cat?arg=" + Uri.EscapeDataString(path), timeout.Token);
-            download.EnsureSuccessStatusCode();
-            CollectionAssert.AreEqual(content, await download.Content.ReadAsByteArrayAsync(timeout.Token));
+            string[] suffixes = directory ? ["/nested/first.bin", "/second.bin"] : [string.Empty];
+            foreach (var suffix in suffixes) {
+                var path = result.Value<string>("Hash")! + suffix;
+                using var download = await host.HttpClient.GetAsync("api/v0/cat?arg=" + Uri.EscapeDataString(path), timeout.Token);
+                download.EnsureSuccessStatusCode();
+                CollectionAssert.AreEqual(content, await download.Content.ReadAsByteArrayAsync(timeout.Token));
+            }
+
             using var health = await host.HttpClient.GetAsync("api/v0/version", timeout.Token);
             health.EnsureSuccessStatusCode();
         }
