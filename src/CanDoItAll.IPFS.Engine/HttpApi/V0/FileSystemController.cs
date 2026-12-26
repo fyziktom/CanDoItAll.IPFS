@@ -266,7 +266,7 @@ namespace Ipfs.Server.HttpApi.V0
 
             if (progress)
             {
-                options.Progress = new Progress<TransferProgress>(StreamJson);
+                options.Progress = new UploadProgress(StreamJson);
             }
 
             var form = await Request.ReadFormAsync(Cancel);
@@ -358,6 +358,16 @@ namespace Ipfs.Server.HttpApi.V0
                 catch
                 {
                     // Ignore cleanup failures for transient staging content.
+                }
+            }
+        }
+
+        private sealed class UploadProgress(Action<TransferProgress> report) : IProgress<TransferProgress> {
+            private readonly object gate = new();
+
+            public void Report(TransferProgress value) {
+                lock (gate) {
+                    report(value);
                 }
             }
         }

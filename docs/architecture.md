@@ -108,6 +108,18 @@ CodeAnalytics snapshot `snap-20260726130239-d63d7bdd` loaded all seven repositor
 projects after the extraction. It reports `Client -> Core` and `Engine -> Core`, no
 `Client -> Engine` reference, and no product-project cycle.
 
+## HTTP upload progress lifetime
+
+The `api/v0/add` handler emits progress by default; `progress=false` returns only the
+final CID record. Progress callbacks run synchronously within the upload operation
+and serialize writes from concurrent directory imports. All progress writes finish
+before the final record and HTTP response complete. Queued `Progress<T>` callbacks
+must not write to a response after its request has ended.
+
+`HttpUploadProgressTests` exercises the real HTTP host for default, enabled and disabled
+progress on single files and directory trees. Each case repeats uploads and verifies
+record ordering, CID readback and subsequent host health.
+
 ## Client extension policy
 
 Endpoint-specific behavior belongs in a cohesive operation adapter. Wire DTOs, query
