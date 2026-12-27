@@ -136,8 +136,12 @@ Tags named `v<version>` additionally publish the immutable semantic version tag.
 
 ## Packaging And Releases
 
-Client, Core and Engine share the committed package version `0.43.0`. Build the
-candidate at that version from a reviewed checkout with the repository packaging tool:
+Client, Core and Engine share the committed package version `0.43.1`. The Engine
+fixes concurrent initialization of block and pin stores on the first import.
+HTTP uploads finish writing progress before returning the final CID and preserve
+the original error if an upload fails during streaming.
+
+Build the candidate from a reviewed checkout with the repository packaging tool:
 
 ```powershell
 .\tools\deployment\nugets\Build-NuGets.ps1 -WhatIf
